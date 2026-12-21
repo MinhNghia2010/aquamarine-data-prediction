@@ -33,4 +33,35 @@ Mô hình dùng pH, nhiệt độ, TSS, vĩ độ, kinh độ, năm và hai thà
 
 ## Phạm vi kiểm chứng
 
-Chưa đối chiếu toàn bộ 21 đầu ra với mô hình thật. Dữ liệu lịch sử, ma trận huấn luyện và bản xuất mô hình được giữ riêng. Các cột merged_ là giá trị ước tính, không dùng làm nhãn thực để đánh giá. Các bước tiếp theo gồm khảo sát dữ liệu lịch sử, huấn luyện lại và so sánh MAE, RMSE, R² theo từng chỉ tiêu trên tập đo độc lập.
+Đã so sánh các đầu ra theo tên cột với 19.996 bản ghi đã ghép. Với sai số tuyệt đối cho phép 0,000001, các trạm 1, 2, 4 khớp 18/21 chỉ tiêu trên mỗi dòng, lệch DO, độ mặn và phosphat. Trạm 3 khớp 19/21, lệch độ mặn và độ trong. Chưa xác định nguyên nhân. CSV lưu các ước tính, không phải nhãn thực. Chạy lại bằng lệnh dưới đây nếu đã có thư mục private/lib và private/outputs.
+
+```bash
+python3 audit.py private
+```
+
+## Khảo sát và huấn luyện
+
+Chạy từ thư mục gốc, khuyến nghị Python 3.11. Mặc định chương trình tạo 400 mẫu giả lập để kiểm tra quy trình. Không sử dụng kết quả giả lập để báo cáo chất lượng thực tế.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python experiment.py
+jupyter lab analysis.ipynb
+```
+
+Nếu được phép dùng bản xuất V4, chạy `python experiment.py --model private/lib/model-data.json` hoặc đổi MODEL trong notebook. Kết quả cho từng chỉ tiêu lưu tại outputs/v4/metrics.csv. Dữ liệu mô phỏng ghi vào outputs/demo/metrics.csv.
+
+### Thử nghiệm trên bản xuất V4
+
+Bộ huấn luyện gồm 1.583 dòng, 99 cặp tọa độ. Mã chia nhóm theo tọa độ với seed 42, giữ riêng 20 nhóm (320 dòng) để đánh giá. Mỗi mô hình dùng cùng một phân hoạch. Báo cáo trung vị R² của 21 chỉ tiêu để tránh gộp sai số khác đơn vị.
+
+| Mô hình | R² trung vị |
+|---|---:|
+| Trung vị tập huấn luyện | -0,059 |
+| Hồi quy tuyến tính | 0,161 |
+| Random Forest | 0,158 |
+| KNN có trọng số, K = 3 | 0,401 |
+
+KNN đạt trung vị cao nhất trên lần chia này. Kết quả chỉ mang tính thăm dò. Bản xuất đã được điền thiếu từ trước, không thể phục hồi vị trí thiếu gốc. Thí nghiệm đảo chuẩn hóa rồi học lại bộ chuẩn hóa trên tập huấn luyện. Việc tách theo tọa độ chỉ xấp xỉ tách theo mã trạm. Đây là lần chia mới, khác quy trình chọn mô hình gốc với R² trung vị 0,284. Cần dữ liệu lịch sử thô và mã trạm để kiểm chứng độc lập. Không dùng các cột merged_ làm nhãn huấn luyện.
