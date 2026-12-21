@@ -78,3 +78,13 @@ KNN đạt trung vị cao nhất trên lần chia này. Kết quả chỉ mang t
 2. Đặt Tong hop NB.2021-2025.IN.xlsx và BangToaDo_2021_cleaned.csv trong private/Data Quảng Ninh/. Nếu thiếu Excel, bộ đọc sẽ dùng bộ BangToaDo_*_cleaned.csv theo năm. Kiểm tra đủ năm trước khi chạy.
 3. Cung cấp private/station_coordinates.csv với các cột station_id, latitude, longitude và một hàng cho mỗi mã trạm. Xác minh mã với nguồn tọa độ. Không mặc định thứ tự trạm trùng thứ tự tọa độ trong tệp thời tiết.
 4. Chạy python raw_qn.py. Kết quả lưu tại private/results/qn_metrics.csv. Mã chuẩn hóa tên chỉ tiêu, mã hóa quý, bỏ dòng trùng và dòng thiếu nhãn, chia nhóm theo mã trạm và huấn luyện bốn mô hình. Đây là thử nghiệm của đồ án, chưa tái lập bước dò tham số của hệ thống.
+
+## Chạy từ hai file Excel, không cần bản xuất mô hình
+
+Đặt hai tệp trong private/ rồi chạy lệnh sau trong môi trường đã cài requirements.txt.
+
+```bash
+python3 station_xy.py "private/Tong hop NB.2021-2025.IN.xlsx" private/BangToaDo_2021_cleaned.xlsx
+```
+
+Xem [kiểm tra ghép tọa độ và kết quả từng chỉ tiêu](STATIONS.md). Kết quả được ghi vào outputs/xy_metrics.csv. Các tệp Excel thuộc bộ dữ liệu riêng, không có trong repo. [Phép tái lập V4](WORKBOOK.md) dùng tọa độ lấy từ bản xuất nên có mục đích khác.

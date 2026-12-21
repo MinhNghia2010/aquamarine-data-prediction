@@ -74,7 +74,7 @@ def align(df, path):
     return result
 
 
-def holdout(frame):
+def holdout(frame, fields=FEATURES):
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
     from sklearn.impute import SimpleImputer
@@ -86,9 +86,9 @@ def holdout(frame):
     test = ('quang_ninh:' + frame.station).isin(stations[:20])
     pipe = make_pipeline(SimpleImputer(strategy='median'), StandardScaler(),
                          KNeighborsRegressor(n_neighbors=3, weights='distance'))
-    pipe.fit(frame.loc[~test, FEATURES], frame.loc[~test, TARGETS])
+    pipe.fit(frame.loc[~test, fields], frame.loc[~test, TARGETS])
     truth = frame.loc[test, TARGETS]
-    pred = pipe.predict(frame.loc[test, FEATURES])
+    pred = pipe.predict(frame.loc[test, fields])
     err = pred - truth.to_numpy()
     r2 = r2_score(truth, pred, multioutput='raw_values', force_finite=False)
     r2[truth.nunique().to_numpy() <= 1] = np.nan
