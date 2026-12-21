@@ -1,0 +1,16 @@
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.DS_Store
+.env*
+private/
+data/
+outputs/
+*.csv
+*.xlsx
+*.joblib
+*.pkl
+*.gz
+*.zip
+model-data.json
+*.pem
