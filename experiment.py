@@ -45,8 +45,9 @@ def dataset(path=None):
     return X.loc[valid].reset_index(drop=True), y.loc[valid].reset_index(drop=True)
 
 
-def evaluate(X, y):
-    groups = X.groupby(['latitude', 'longitude']).ngroup()
+def evaluate(X, y, groups=None):
+    if groups is None:
+        groups = X.groupby(['latitude', 'longitude']).ngroup()
     splitter = GroupShuffleSplit(n_splits=1, test_size=.2, random_state=42)
     train, test = next(splitter.split(X, y, groups))
     assert set(groups.iloc[train]).isdisjoint(groups.iloc[test])
@@ -61,9 +62,11 @@ def evaluate(X, y):
         pred = pipe.predict(X.iloc[test])
         predictions[name] = pred
         error = pred - y.iloc[test].to_numpy()
+        r2 = r2_score(y.iloc[test], pred, multioutput='raw_values', force_finite=False)
+        r2[y.iloc[test].nunique().to_numpy() <= 1] = np.nan
         scores.append(pd.DataFrame(dict(model=name, target=y.columns,
             MAE=np.abs(error).mean(axis=0), RMSE=np.sqrt((error**2).mean(axis=0)),
-            R2=r2_score(y.iloc[test], pred, multioutput='raw_values', force_finite=False))))
+            R2=r2)))
     return pd.concat(scores, ignore_index=True), y.iloc[test], predictions
 
 

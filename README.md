@@ -2,6 +2,8 @@
 
 Đồ án khoa học dữ liệu về ước tính 21 chỉ tiêu môi trường nước tại thời điểm quan trắc bằng KNN đa đầu ra. Bản Python này triển khai bước suy luận dựa trên cấu trúc xuất của AquaMerge V4.
 
+[Xem bảng sai số và biểu đồ thực nghiệm](results.ipynb) · [Notebook khám phá dữ liệu](analysis.ipynb)
+
 ## Chạy nhanh
 
 Dùng Python 3.9 trở lên, chỉ cần thư viện chuẩn.
@@ -55,13 +57,24 @@ Nếu được phép dùng bản xuất V4, chạy `python experiment.py --model
 
 ### Thử nghiệm trên bản xuất V4
 
-Bộ huấn luyện gồm 1.583 dòng, 99 cặp tọa độ. Mã chia nhóm theo tọa độ với seed 42, giữ riêng 20 nhóm (320 dòng) để đánh giá. Mỗi mô hình dùng cùng một phân hoạch. Báo cáo trung vị R² của 21 chỉ tiêu để tránh gộp sai số khác đơn vị.
+Bộ huấn luyện gồm 1.583 dòng, 99 cặp tọa độ. Mã chia nhóm theo tọa độ với seed 42, giữ riêng 20 nhóm (320 dòng) để đánh giá. Mỗi mô hình dùng cùng một phân hoạch. Báo cáo trung vị R² của 20 chỉ tiêu có biến thiên để tránh gộp sai số khác đơn vị.
 
 | Mô hình | R² trung vị |
 |---|---:|
-| Trung vị tập huấn luyện | -0,059 |
-| Hồi quy tuyến tính | 0,161 |
-| Random Forest | 0,158 |
-| KNN có trọng số, K = 3 | 0,401 |
+| Trung vị tập huấn luyện | -0,070 |
+| Hồi quy tuyến tính | 0,134 |
+| Random Forest | 0,208 |
+| KNN có trọng số, K = 3 | 0,371 |
 
 KNN đạt trung vị cao nhất trên lần chia này. Kết quả chỉ mang tính thăm dò. Bản xuất đã được điền thiếu từ trước, không thể phục hồi vị trí thiếu gốc. Thí nghiệm đảo chuẩn hóa rồi học lại bộ chuẩn hóa trên tập huấn luyện. Việc tách theo tọa độ chỉ xấp xỉ tách theo mã trạm. Đây là lần chia mới, khác quy trình chọn mô hình gốc với R² trung vị 0,284. Cần dữ liệu lịch sử thô và mã trạm để kiểm chứng độc lập. Không dùng các cột merged_ làm nhãn huấn luyện.
+
+**Cách tính R².** Tổng dầu, mỡ khoáng chỉ có một giá trị trong cả 1.583 mẫu. R² của biến này không xác định. Bản trước tính cả giá trị do sai số số học nên cho trung vị KNN 0,401. Sau khi loại chỉ tiêu hằng khỏi phép tính trung vị, kết quả là 0,371. MAE và RMSE vẫn được báo cáo đủ 21 chỉ tiêu. Xem benchmark.json để đọc 84 dòng kết quả tổng hợp, không chứa bản ghi gốc.
+
+## Huấn luyện từ số liệu Quảng Ninh
+
+Đây là tùy chọn dành cho thành viên có quyền truy cập dữ liệu và mã nguồn AquaMerge. Đã thử luồng đọc Excel trên dữ liệu giả lập. Chưa chạy với Excel gốc. Chạy từ thư mục dự án đã cài requirements.txt.
+
+1. Đặt demo_merge_strategy.py, train_optimized_merge_model.py và model_estimators.py trong private/scripts/. Chỉ sử dụng các module nội bộ đã kiểm tra.
+2. Đặt Tong hop NB.2021-2025.IN.xlsx và BangToaDo_2021_cleaned.csv trong private/Data Quảng Ninh/. Nếu thiếu Excel, bộ đọc sẽ dùng bộ BangToaDo_*_cleaned.csv theo năm. Kiểm tra đủ năm trước khi chạy.
+3. Cung cấp private/station_coordinates.csv với các cột station_id, latitude, longitude và một hàng cho mỗi mã trạm. Xác minh mã với nguồn tọa độ. Không mặc định thứ tự trạm trùng thứ tự tọa độ trong tệp thời tiết.
+4. Chạy python raw_qn.py. Kết quả lưu tại private/results/qn_metrics.csv. Mã chuẩn hóa tên chỉ tiêu, mã hóa quý, bỏ dòng trùng và dòng thiếu nhãn, chia nhóm theo mã trạm và huấn luyện bốn mô hình. Đây là thử nghiệm của đồ án, chưa tái lập bước dò tham số của hệ thống.
