@@ -1,0 +1,271 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+Chương này xem xét lần lượt 21 chỉ tiêu đầu ra của TN1. Mỗi mục gồm ý nghĩa của chỉ tiêu, bảng và biểu đồ so sánh bốn mô hình, và nhận xét. MAE, RMSE theo đơn vị gốc của chỉ tiêu. Trong biểu đồ, RMSE được chia cho RMSE của mô hình trung vị: cột thấp hơn 1 nghĩa là tốt hơn mốc.
+\section{Bức tranh tổng thể}
+Hình \ref{fig:nhiet} đặt $R^2$ của bốn mô hình cạnh nhau, Bảng \ref{tab:best} cho biết mô hình nào có $R^2$ cao nhất ở từng chỉ tiêu. Không có mô hình nào thắng ở mọi chỉ tiêu.
+\chohinh{nhiet}{$R^2$ của bốn mô hình trên 20 chỉ tiêu}
+\begin{table}[!htbp]\centering\small\begin{tabular}{|l|c|p{8.5cm}|}\hline\textbf{Mô hình} & \textbf{Số chỉ tiêu} & \textbf{Danh sách}\\\hline
+Trung vị & 3 & Coliform; Cd; Cr\\\hline
+Tuyến tính & 5 & Độ đục; Amoni; Phosphat; Hg; Mn\\\hline
+Rừng ngẫu nhiên & 2 & Pb; Cu\\\hline
+KNN & 10 & DO; Độ mặn; Độ trong; Florua; Tổng xianua; As; Zn; Cr(VI); Fe; Tổng phenol\\\hline
+\end{tabular}\caption{Mô hình có $R^2$ cao nhất theo chỉ tiêu}\label{tab:best}\end{table}
+\section{Nhóm vật lý và hóa lý}
+\subsection{DO}
+Lượng oxy hòa tan trong nước, quyết định khả năng sống của thủy sinh. DO phụ thuộc nhiệt độ, độ mặn, quang hợp và quá trình phân hủy chất hữu cơ.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,2517 & 0,3996 & $-$0,080\\\hline
+Tuyến tính & 0,2037 & 0,3105 & 0,348\\\hline
+Rừng ngẫu nhiên & 0,1785 & 0,2572 & 0,552\\\hline
+KNN & 0,1370 & 0,2323 & 0,635\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu DO}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct01.png}\captionof{figure}{RMSE tương đối của chỉ tiêu DO}\end{center}
+Thứ tự bốn mô hình rất rõ: KNN, rừng ngẫu nhiên, hồi quy tuyến tính rồi trung vị. Quan hệ của DO với đầu vào có phần phi tuyến nên hai mô hình phi tuyến hơn hẳn. Đây là chỉ tiêu phù hợp nhất để minh họa cách suy luận, vì có đơn vị quen thuộc và sai số tuyệt đối trung bình chỉ khoảng 0,14 mg/L. Cần lưu ý hai giá trị DO bất thường đã được quy đổi ở bước tiền xử lý.
+
+\subsection{Độ mặn}
+Tổng lượng muối hòa tan, phản ánh mức pha trộn giữa nước sông và nước biển. Độ mặn thay đổi mạnh theo khoảng cách tới cửa sông và theo mùa mưa.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 1,827 & 4,532 & $-$0,055\\\hline
+Tuyến tính & 1,253 & 2,195 & 0,752\\\hline
+Rừng ngẫu nhiên & 1,581 & 3,087 & 0,511\\\hline
+KNN & 0,9614 & 2,069 & 0,780\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Độ mặn}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct02.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Độ mặn}\end{center}
+KNN đạt 0,78 và hồi quy tuyến tính đạt 0,75, hai cách tiếp cận rất khác nhau nhưng cùng cho kết quả tốt. Điều này cho thấy thông tin vị trí và thời gian đã giải thích phần lớn biến thiên. Rừng ngẫu nhiên kém hơn, chỉ 0,51. Vì độ mặn gắn chặt với vị trí, chỉ tiêu này cũng nhạy với sai lệch tọa độ: khi đổi sang tọa độ X/Y, $R^2$ giảm đáng kể.
+
+\subsection{Độ trong}
+Độ sâu còn nhìn thấy được vật chuẩn thả xuống nước. Giá trị càng thấp nước càng đục.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,3837 & 0,4851 & $-$0,124\\\hline
+Tuyến tính & 0,3073 & 0,3884 & 0,279\\\hline
+Rừng ngẫu nhiên & 0,2500 & 0,3244 & 0,497\\\hline
+KNN & 0,2513 & 0,3198 & 0,511\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Độ trong}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct03.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Độ trong}\end{center}
+KNN (0,51) và rừng ngẫu nhiên (0,50) gần như ngang nhau, cao hơn hẳn hồi quy tuyến tính (0,28). Quan hệ giữa độ trong và chất rắn lơ lửng thường có dạng nghịch đảo, không thẳng, nên mô hình tuyến tính bị hạn chế. Biến đổi logarit là hướng đáng thử.
+
+\subsection{Độ đục}
+Mức tán xạ ánh sáng do các hạt lơ lửng, liên quan trực tiếp đến TSS.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 4,122 & 12,080 & $-$0,031\\\hline
+Tuyến tính & 0,7418 & 3,347 & 0,921\\\hline
+Rừng ngẫu nhiên & 2,225 & 6,396 & 0,711\\\hline
+KNN & 1,924 & 5,297 & 0,802\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Độ đục}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct04.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Độ đục}\end{center}
+Đây là chỉ tiêu mà hồi quy tuyến tính thắng rõ: 0,92 so với 0,80 của KNN. Độ đục và TSS cùng đo ảnh hưởng của hạt lơ lửng nên quan hệ gần tuyến tính, và mô hình tuyến tính còn ngoại suy được cho những đợt đục bất thường. Nếu triển khai, nên dùng hồi quy tuyến tính riêng cho chỉ tiêu này.
+
+\section{Nhóm dinh dưỡng, anion và vi sinh}
+\subsection{Amoni}
+Dạng nitơ thường liên quan đến nước thải sinh hoạt, chăn nuôi và nuôi trồng thủy sản. Nồng độ có thể thay đổi nhanh theo nguồn thải.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,0393 & 0,0585 & $-$0,022\\\hline
+Tuyến tính & 0,0399 & 0,0550 & 0,095\\\hline
+Rừng ngẫu nhiên & 0,0449 & 0,0633 & $-$0,199\\\hline
+KNN & 0,0415 & 0,0630 & $-$0,187\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Amoni}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct05.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Amoni}\end{center}
+Chỉ hồi quy tuyến tính nhích trên 0 (0,09); KNN và rừng ngẫu nhiên đều âm khoảng $-0{,}19$. Ba thông số đầu vào không mang thông tin về nguồn thải, yếu tố có khả năng chi phối amoni. Không nên trả về ước tính cho chỉ tiêu này.
+
+\subsection{Phosphat}
+Dạng phốt pho hòa tan, là chất dinh dưỡng có thể gây phú dưỡng khi dư thừa.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,005056 & 0,0149 & $-$0,130\\\hline
+Tuyến tính & 0,006962 & 0,0142 & $-$0,020\\\hline
+Rừng ngẫu nhiên & 0,006685 & 0,0146 & $-$0,077\\\hline
+KNN & 0,006004 & 0,0149 & $-$0,125\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Phosphat}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct06.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Phosphat}\end{center}
+Cả bốn mô hình đều có $R^2$ không dương. KNN ($-0{,}13$) còn thấp hơn hồi quy tuyến tính. Đây là trường hợp đặc trưng đầu vào gần như không liên quan đến nhãn, nên mô hình càng linh hoạt càng dễ học theo nhiễu.
+
+\subsection{Florua}
+Anion có sẵn tự nhiên trong nước biển, cũng có thể đến từ nguồn công nghiệp.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,0569 & 0,0699 & $-$0,059\\\hline
+Tuyến tính & 0,0474 & 0,0602 & 0,217\\\hline
+Rừng ngẫu nhiên & 0,0461 & 0,0569 & 0,300\\\hline
+KNN & 0,0409 & 0,0526 & 0,401\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Florua}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct07.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Florua}\end{center}
+Kết quả tăng dần theo thứ tự tuyến tính (0,22), rừng ngẫu nhiên (0,30), KNN (0,40). Florua trong nước ven bờ có xu hướng biến thiên cùng độ mặn, nên thông tin vị trí giúp ích phần nào. Mức này chỉ đủ để tham khảo xu hướng.
+
+\subsection{Coliform}
+Nhóm vi khuẩn chỉ thị ô nhiễm phân. Số lượng có phân bố rất lệch, phần lớn thấp nhưng thỉnh thoảng tăng vọt.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,1250 & 0,2500 & $-$0,333\\\hline
+Tuyến tính & 10,278 & 13,225 & $-$3730,410\\\hline
+Rừng ngẫu nhiên & 11,774 & 30,016 & $-$19219,231\\\hline
+KNN & 5,277 & 21,090 & $-$9487,401\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Coliform}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct08.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Coliform}\end{center}
+$R^2$ âm hàng nghìn đến hàng chục nghìn ở cả ba mô hình học. Nguyên nhân là tập kiểm tra gần như không biến thiên nên mẫu số của $R^2$ rất nhỏ. Với chỉ tiêu dạng này nên chuyển sang bài toán phân loại vượt ngưỡng, hoặc ít nhất biến đổi logarit và đánh giá bằng MAE.
+
+\section{Nhóm độc chất hữu cơ và xianua}
+\subsection{Tổng xianua}
+Gồm các hợp chất chứa nhóm CN, độc tính cao, thường ở nồng độ rất thấp trong môi trường.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,000250 & 0,000500 & $-$0,333\\\hline
+Tuyến tính & 0,000248 & 0,000273 & 0,603\\\hline
+Rừng ngẫu nhiên & 0,000161 & 0,000237 & 0,701\\\hline
+KNN & 0,0000200 & 0,0000963 & 0,951\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Tổng xianua}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct09.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Tổng xianua}\end{center}
+$R^2$ lần lượt 0,60, 0,70 và 0,95. Kết quả cao bất thường đối với một độc chất nồng độ vết. Như phân tích ở chương sau, dữ liệu kiểm tra khớp với trường hợp chỉ có hai giá trị, gắn với một năm. Không dùng con số này làm bằng chứng cho khả năng ước tính xianua.
+
+\subsection{Tổng phenol}
+Nhóm hợp chất hữu cơ có vòng thơm gắn nhóm hydroxyl, có nguồn gốc từ công nghiệp và phân hủy hữu cơ.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,000472 & 0,000912 & $-$0,366\\\hline
+Tuyến tính & 0,000472 & 0,000528 & 0,543\\\hline
+Rừng ngẫu nhiên & 0,000311 & 0,000440 & 0,682\\\hline
+KNN & 0,0000420 & 0,000182 & 0,945\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Tổng phenol}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct10.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Tổng phenol}\end{center}
+Hành vi giống xianua: ngay cả hồi quy tuyến tính cũng đạt 0,54, KNN đạt 0,95. Sự tương đồng này củng cố giả thuyết về một thay đổi trong cách ghi số liệu theo năm. Cần kiểm tra tỷ lệ ô dưới ngưỡng trước khi kết luận.
+
+\subsection{Tổng dầu, mỡ khoáng}
+Đại diện cho ô nhiễm dầu từ tàu thuyền, cảng và kho xăng dầu.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0 & 0 & --\\\hline
+Tuyến tính & 0 & 0 & --\\\hline
+Rừng ngẫu nhiên & 0 & 0 & --\\\hline
+KNN & 0 & 0 & --\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Tổng dầu, mỡ khoáng}\end{center}
+Toàn bộ 1.583 mẫu chỉ có một giá trị. MAE và RMSE gần 0 vì mọi mô hình chỉ cần lặp lại giá trị đó, còn $R^2$ không xác định. Chỉ tiêu này không mang thông tin học máy và nên được loại khỏi đầu ra, hoặc thay bằng thông báo dưới ngưỡng phát hiện.
+
+\section{Nhóm kim loại và á kim}
+\subsection{As}
+Asen, á kim độc, có thể có nguồn tự nhiên từ địa chất hoặc từ khai khoáng.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,000578 & 0,000779 & $-$0,051\\\hline
+Tuyến tính & 0,000536 & 0,000696 & 0,161\\\hline
+Rừng ngẫu nhiên & 0,000500 & 0,000655 & 0,257\\\hline
+KNN & 0,000422 & 0,000553 & 0,471\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu As}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct12.png}\captionof{figure}{RMSE tương đối của chỉ tiêu As}\end{center}
+KNN đạt 0,47, cao hơn rừng ngẫu nhiên (0,26) và hồi quy tuyến tính (0,16). Trong nhóm kim loại, đây là một trong số ít chỉ tiêu có tín hiệu, có thể vì nồng độ As gắn với đặc điểm từng khu vực.
+
+\subsection{Hg}
+Thủy ngân, độc tính cao, tích lũy sinh học qua chuỗi thức ăn.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,0000580 & 0,000195 & $-$0,002\\\hline
+Tuyến tính & 0,0000663 & 0,000184 & 0,108\\\hline
+Rừng ngẫu nhiên & 0,0000593 & 0,000190 & 0,044\\\hline
+KNN & 0,0000412 & 0,000193 & 0,012\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Hg}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct13.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Hg}\end{center}
+Cả ba mô hình học đều gần 0: tuyến tính 0,11, rừng 0,04, KNN 0,01. MAE rất nhỏ chỉ phản ánh nồng độ vốn thấp, không phải mô hình tốt.
+
+\subsection{Pb}
+Chì, kim loại nặng từ giao thông thủy, công nghiệp và nước thải.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,000232 & 0,002266 & $-$0,001\\\hline
+Tuyến tính & 0,000576 & 0,002273 & $-$0,007\\\hline
+Rừng ngẫu nhiên & 0,000345 & 0,002149 & 0,100\\\hline
+KNN & 0,000310 & 0,002284 & $-$0,017\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Pb}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct14.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Pb}\end{center}
+Rừng ngẫu nhiên đạt 0,10, hai mô hình còn lại xấp xỉ 0. RMSE lớn gấp nhiều lần MAE cho thấy sai số tập trung ở một vài mẫu có giá trị đột biến mà không mô hình nào bắt được.
+
+\subsection{Cd}
+Cadimi, kim loại nặng độc ở nồng độ rất thấp.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,0000044 & 0,0000426 & $-$0,011\\\hline
+Tuyến tính & 0,0000104 & 0,0000428 & $-$0,019\\\hline
+Rừng ngẫu nhiên & 0,0000099 & 0,0000435 & $-$0,056\\\hline
+KNN & 0,0000092 & 0,0000501 & $-$0,397\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Cd}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct15.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Cd}\end{center}
+Cả ba mô hình học đều âm, KNN âm nhiều nhất ($-0{,}40$). Phần lớn mẫu nằm ở mức rất thấp; khi KNN lấy phải một láng giềng đột biến, sai số bình phương tăng mạnh.
+
+\subsection{Cu}
+Đồng, nguyên tố vi lượng cần thiết nhưng độc với thủy sinh khi nồng độ cao.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,000281 & 0,000773 & $-$0,087\\\hline
+Tuyến tính & 0,000393 & 0,000718 & 0,062\\\hline
+Rừng ngẫu nhiên & 0,000346 & 0,000685 & 0,145\\\hline
+KNN & 0,000261 & 0,000738 & 0,007\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Cu}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct16.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Cu}\end{center}
+$R^2$ của KNN xấp xỉ 0, rừng ngẫu nhiên nhỉnh hơn với 0,15. Đầu vào hiện tại chưa đủ để ước tính đồng.
+
+\subsection{Zn}
+Kẽm, nguyên tố vi lượng, nguồn từ công nghiệp, chống ăn mòn tàu thuyền và nước thải.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,005598 & 0,0115 & $-$0,025\\\hline
+Tuyến tính & 0,005773 & 0,0109 & 0,078\\\hline
+Rừng ngẫu nhiên & 0,005298 & 0,0104 & 0,158\\\hline
+KNN & 0,004868 & 0,009184 & 0,341\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Zn}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct17.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Zn}\end{center}
+KNN đạt 0,34, tuyến tính 0,08, rừng 0,16. Có tín hiệu yếu theo vị trí và thời gian, chưa đủ để sử dụng.
+
+\subsection{Cr}
+Tổng crom, gồm các trạng thái hóa trị khác nhau, liên quan đến mạ kim loại và thuộc da.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,000173 & 0,000433 & $-$0,058\\\hline
+Tuyến tính & 0,000301 & 0,000469 & $-$0,242\\\hline
+Rừng ngẫu nhiên & 0,000362 & 0,000989 & $-$4,518\\\hline
+KNN & 0,000235 & 0,001502 & $-$11,723\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Cr}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct18.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Cr}\end{center}
+Đây là chỉ tiêu kim loại tệ nhất: KNN $-11{,}7$, rừng ngẫu nhiên $-4{,}5$. Phương sai tập kiểm tra nhỏ kết hợp với vài giá trị lớn trong tập huấn luyện làm $R^2$ giảm sâu. Mô hình trung vị ($-0{,}06$) an toàn hơn mọi mô hình học.
+
+\subsection{Cr(VI)}
+Crom hóa trị sáu, dạng độc và linh động hơn của crom.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,000250 & 0,000500 & $-$0,333\\\hline
+Tuyến tính & 0,000248 & 0,000273 & 0,603\\\hline
+Rừng ngẫu nhiên & 0,000161 & 0,000237 & 0,701\\\hline
+KNN & 0,0000200 & 0,0000963 & 0,951\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Cr(VI)}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct19.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Cr(VI)}\end{center}
+Mọi độ đo trùng khít với tổng xianua ở cả bốn mô hình, dù là hai chất không liên quan. Đây là dấu hiệu rõ nhất về một vấn đề trong dữ liệu chứ không phải quan hệ môi trường.
+
+\subsection{Mn}
+Mangan, thường giải phóng từ trầm tích trong điều kiện thiếu oxy.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,003224 & 0,007495 & $-$0,223\\\hline
+Tuyến tính & 0,003603 & 0,006440 & 0,097\\\hline
+Rừng ngẫu nhiên & 0,003263 & 0,006705 & 0,021\\\hline
+KNN & 0,002771 & 0,008159 & $-$0,450\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Mn}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct20.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Mn}\end{center}
+Hồi quy tuyến tính đạt 0,10, KNN $-0{,}45$. Mangan phụ thuộc điều kiện oxy hóa khử ở đáy, thông tin không có trong đầu vào.
+
+\subsection{Fe}
+Sắt, thường đi cùng hạt lơ lửng và nước từ lục địa đổ ra.
+
+\begin{center}\small\begin{tabular}{|l|r|r|r|}\hline\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$}\\\hline
+Trung vị & 0,0369 & 0,0670 & $-$0,149\\\hline
+Tuyến tính & 0,0366 & 0,0520 & 0,310\\\hline
+Rừng ngẫu nhiên & 0,0293 & 0,0460 & 0,459\\\hline
+KNN & 0,0206 & 0,0357 & 0,673\\\hline
+\end{tabular}\captionof{table}{Kết quả của chỉ tiêu Fe}\end{center}
+\begin{center}\includegraphics[width=0.72\textwidth]{figures/ct21.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Fe}\end{center}
+KNN đạt 0,67, rừng ngẫu nhiên 0,46, tuyến tính 0,31. Sắt liên quan đến vật chất lơ lửng và vị trí gần cửa sông, hai yếu tố có trong đầu vào. Đây là kim loại duy nhất đạt mức tham khảo tốt.
+
+\section{Khuyến nghị sử dụng}
+Tổng hợp các phân tích trên, nhóm đề xuất chia đầu ra thành ba mức như Bảng \ref{tab:muc}. Phân mức này dựa trên một lần chia của TN1 và cần được xác nhận lại bằng GroupKFold.
+\begin{table}[!htbp]\centering\begin{tabular}{|p{3cm}|p{5.5cm}|p{5cm}|}\hline\textbf{Mức} & \textbf{Chỉ tiêu} & \textbf{Cách dùng}\\\hline Tham khảo được & DO, độ mặn, độ trong, độ đục, Fe & Hiển thị kèm cảnh báo là giá trị ước tính\\\hline Cần xác minh & Xianua, Cr(VI), phenol, As, florua, Zn & Chỉ dùng nội bộ để phân tích thêm\\\hline Không sử dụng & Các chỉ tiêu còn lại & Không trả về giá trị ước tính\\\hline\end{tabular}\caption{Ba mức sử dụng đề xuất}\label{tab:muc}\end{table}
+\end{document}

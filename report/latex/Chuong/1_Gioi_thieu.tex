@@ -1,0 +1,28 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+\section{Đặt vấn đề}
+\label{section:1.1}
+Chất lượng nước ảnh hưởng trực tiếp đến nuôi trồng thủy sản, du lịch, cấp nước và sức khỏe cộng đồng. Với một tỉnh ven biển như Quảng Ninh, nơi nhiều hoạt động kinh tế cùng sử dụng chung nguồn nước, việc theo dõi định kỳ là yêu cầu bắt buộc của công tác quản lý môi trường. Mỗi đợt quan trắc thu thập nhiều nhóm chỉ tiêu: nhóm vật lý như nhiệt độ, độ đục, độ trong, độ mặn; nhóm hóa học như pH, oxy hòa tan, amoni, phosphat, florua; nhóm độc chất như xianua, phenol, kim loại nặng và á kim; và nhóm vi sinh như coliform. Các giá trị này thường được đối chiếu với quy chuẩn kỹ thuật quốc gia tương ứng với loại nguồn nước, chẳng hạn QCVN 10:2023/BTNMT đối với nước biển.
+
+Các nhóm chỉ tiêu trên khác nhau rất nhiều về chi phí và độ trễ. Một số đại lượng đọc được ngay tại hiện trường bằng thiết bị cầm tay hoặc cảm biến. Các độc chất ở nồng độ vết lại đòi hỏi lấy mẫu, bảo quản, vận chuyển và phân tích bằng thiết bị chuyên dụng. Hệ quả là số điểm và số đợt đo của nhóm thứ hai bị giới hạn bởi ngân sách, còn thông tin đến tay người quản lý thường chậm hơn thời điểm lấy mẫu.
+
+Từ đó nảy sinh câu hỏi: với những đại lượng đo được dễ dàng, kết hợp thông tin vị trí và thời gian, có thể suy ra các đại lượng khó đo đến mức độ nào. Nếu một phần chỉ tiêu được ước tính đủ tốt, kết quả có thể dùng để sàng lọc, tức là gợi ý điểm nào nên được ưu tiên lấy mẫu phân tích. Nếu không, việc chỉ ra rõ chỉ tiêu nào không ước tính được cũng có giá trị, vì nó ngăn người dùng tin vào những con số không có cơ sở.
+
+\section{Mục tiêu và phạm vi đề tài}
+\label{section:1.2}
+Mục tiêu của đồ án gồm bốn phần. Thứ nhất, xây dựng quy trình đọc, làm sạch và chuẩn hóa dữ liệu quan trắc từ bảng tính. Thứ hai, cài đặt mô hình \gls{knn} đa đầu ra và các mô hình đối chứng. Thứ ba, đánh giá các mô hình trong điều kiện ước tính tại trạm chưa từng thấy. Thứ tư, phân tích giới hạn của kết quả, gồm ảnh hưởng của chất lượng dữ liệu.
+
+Về đầu vào, hệ thống sử dụng pH, nhiệt độ, \gls{tss}, vĩ độ, kinh độ, năm và quý. Về đầu ra, hệ thống ước tính 21 chỉ tiêu: \gls{do}, độ mặn, độ trong, độ đục, amoni, phosphat, florua, tổng xianua, coliform, As, Hg, Pb, Cd, Cu, Zn, Cr, Cr(VI), Mn, Fe, tổng dầu mỡ khoáng và tổng phenol.
+
+Phạm vi dữ liệu là các trạm quan trắc ở Quảng Ninh trong giai đoạn 2021--2024. Đồ án không giải bài toán dự báo tương lai, vì mô hình cần pH, nhiệt độ và \gls{tss} đo tại chính thời điểm cần ước tính. Đồ án cũng không đưa ra kết luận đạt hay không đạt quy chuẩn; kết quả ước tính không thay thế kết quả phân tích của phòng thí nghiệm.
+
+\section{Định hướng giải pháp}
+\label{section:1.3}
+Bài toán được xem là hồi quy đa đầu ra trên dữ liệu bảng. Nhóm chọn \gls{knn} làm mô hình chính vì ba lý do. Dữ liệu có quy mô nhỏ, khoảng một nghìn năm trăm dòng, không phù hợp với mô hình nhiều tham số. Chất lượng nước có tính địa phương: các điểm gần nhau về không gian, thời gian và điều kiện vật lý thường có giá trị gần nhau. Và mỗi kết quả của \gls{knn} truy được về ba mẫu cụ thể, thuận tiện cho người dùng kiểm tra. Cấu trúc mô hình và giá trị $K=3$ được kế thừa từ hệ thống AquaMerge phiên bản 4; đồ án cài đặt lại phần suy luận bằng Python và đánh giá độc lập với ba mô hình đối chứng.
+
+\section{Bố cục đồ án}
+\label{section:1.4}
+Phần còn lại của báo cáo được tổ chức như sau. Chương \ref{chapter:Related_works} khảo sát các hướng tiếp cận, mô tả nguồn dữ liệu và phân tích yêu cầu của hệ thống. Chương \ref{chapter:Methodology} trình bày cơ sở lý thuyết về tiền xử lý, các thuật toán hồi quy, độ đo đánh giá và công cụ sử dụng. Chương \ref{chapter:Experiment} mô tả thiết kế, cài đặt, khám phá dữ liệu và kết quả thực nghiệm. Chương \ref{chapter:targets} phân tích kết quả của từng chỉ tiêu. Chương \ref{chapter:SolutionAndContribution} trình bày những vấn đề khó mà nhóm gặp và cách giải quyết. Chương \ref{chapter:conclusion} tổng kết và nêu hướng phát triển. Phụ lục \ref{appendix:A} liệt kê kết quả đầy đủ của bốn mô hình. Toàn bộ mã nguồn được công bố tại:
+\begin{center}\mbox{\small\url{https://github.com/MinhNghia2010/aquamarine-data-prediction}}\end{center}
+
+\end{document}

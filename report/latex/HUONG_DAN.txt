@@ -1,0 +1,10 @@
+BO SUNG ANH
+1. Cai thu vien: pip install -r ..\..\requirements.txt
+2. Chay trong report\latex:  python eda.py "duong_dan\quan_trac.xlsx" "duong_dan\toa_do.xlsx"
+   -> figures\eda_dauvao, eda_lod, eda_tuongquan, eda_thoigian, eda_tram (.png)
+3. Tu chup va dat vao figures\: excel_mau.png, chay_demo.png, chay_excel.png, lech_toado.png
+
+BIEN DICH (PowerShell, trong report\latex)
+pdflatex DoAn.tex; bibtex DoAn; pdflatex DoAn.tex; pdflatex DoAn.tex
+
+SUA TEN NHOM: Bia.tex

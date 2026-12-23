@@ -1,0 +1,114 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+\section{Bài toán hồi quy đa đầu ra}
+\label{section:3.1}
+Cho tập huấn luyện $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{n}$, trong đó $x_i\in\mathbb{R}^{p}$ là vectơ đặc trưng và $y_i\in\mathbb{R}^{q}$ là vectơ nhãn. Đồ án có $p=8$ và $q=21$. Cần tìm hàm $f:\mathbb{R}^{p}\to\mathbb{R}^{q}$ sao cho $f(x)$ gần $y$ với các mẫu mới cùng phân bố \cite{hastie}. Có hai cách tổ chức. Cách thứ nhất huấn luyện $q$ mô hình độc lập, mỗi mô hình một đầu ra, cho phép chọn siêu tham số riêng. Cách thứ hai dùng một mô hình chung cho mọi đầu ra, đơn giản hơn và giữ được tính nhất quán giữa các giá trị của cùng một mẫu. \gls{knn}, hồi quy tuyến tính và rừng ngẫu nhiên trong scikit-learn đều hỗ trợ trực tiếp cách thứ hai.
+
+\section{Tiền xử lý dữ liệu}
+\label{section:3.2}
+\subsection{Giá trị thiếu}
+Dữ liệu môi trường thường thiếu do không đo, hỏng mẫu hoặc ghi sót. Cơ chế thiếu được chia thành ba loại: thiếu hoàn toàn ngẫu nhiên, thiếu ngẫu nhiên có điều kiện và thiếu không ngẫu nhiên \cite{little}. Trường hợp năm 2025 của bộ dữ liệu, thiếu cả nửa năm, rõ ràng không phải thiếu ngẫu nhiên. Với nhãn, nhóm chọn loại dòng thiếu vì việc điền nhãn sẽ khiến mô hình học từ giá trị nhân tạo. Với đặc trưng, chỗ thiếu được điền bằng trung vị của tập huấn luyện; trung vị ít bị ngoại lệ kéo lệch hơn trung bình.
+
+\subsection{Giá trị dưới giới hạn phát hiện}
+Khi nồng độ thấp hơn khả năng đo của phương pháp, phòng thí nghiệm ghi dạng \texttt{<a}, nghĩa là giá trị thật nằm đâu đó trong khoảng từ 0 đến $a$. Đây là dữ liệu bị kiểm duyệt trái. Cách thay thế phổ biến và đơn giản là lấy $a/2$. Cách này có nhược điểm đã được chỉ ra: tạo ra cụm giá trị nhân tạo và làm méo phương sai, tương quan, đặc biệt khi tỷ lệ kiểm duyệt cao \cite{helsel}. Nguy hiểm hơn, nếu ngưỡng $a$ thay đổi giữa các đợt đo thì giá trị thay thế cũng đổi theo, tạo ra chênh lệch không phản ánh môi trường.
+
+\subsection{Chuẩn hóa đặc trưng}
+\gls{knn} dựa trên khoảng cách nên đặc trưng có thang lớn sẽ lấn át đặc trưng còn lại. Ví dụ, \gls{tss} biến thiên hàng chục đơn vị trong khi pH chỉ biến thiên vài phần mười. Chuẩn hóa z-score biến đổi mỗi đặc trưng theo
+\begin{equation}z_{ij}=\frac{x_{ij}-\mu_j}{\sigma_j},\end{equation}
+trong đó $\mu_j,\sigma_j$ được ước lượng chỉ trên tập huấn luyện. Nếu ước lượng trên toàn bộ dữ liệu, thông tin của tập kiểm tra lọt vào quá trình huấn luyện, gọi là rò rỉ dữ liệu.
+
+\subsection{Mã hóa thời gian tuần hoàn}
+Quý là đại lượng tuần hoàn: quý IV liền kề quý I. Nếu mã hóa bằng số 1 đến 4, khoảng cách giữa quý IV và quý I bằng 3, lớn nhất có thể. Đồ án đặt $\theta=\frac{\pi}{2}(Q-1)$ và dùng cặp $(\sin\theta,\cos\theta)$. Bốn quý trở thành bốn điểm cách đều trên đường tròn đơn vị, quý kề nhau cách nhau $\sqrt2$, quý đối diện cách nhau 2.
+
+\section{K láng giềng gần nhất}
+\label{section:3.3}
+\subsection{Nguyên lý}
+\gls{knn} là phương pháp dựa trên mẫu \cite{cover}: không có bước ước lượng tham số, toàn bộ dữ liệu huấn luyện được lưu lại. Khi cần dự đoán tại $x$, thuật toán tìm tập $N_K(x)$ gồm $K$ mẫu gần $x$ nhất và tổng hợp nhãn của chúng. Đồ án dùng khoảng cách Euclid
+\begin{equation}d(x,x_i)=\sqrt{\sum_{j=1}^{p}(x_j-x_{ij})^2}\end{equation}
+và trung bình có trọng số
+\begin{equation}\hat y=\frac{\sum_{i\in N_K(x)}w_i y_i}{\sum_{i\in N_K(x)}w_i},\qquad w_i=\frac{1}{d(x,x_i)}.\end{equation}
+Khi tồn tại mẫu có $d=0$, chỉ các mẫu trùng được lấy trung bình để tránh chia cho 0.
+
+Hình \ref{fig:knn2d} minh họa nguyên lý trên hai đặc trưng giả định. Điểm cần ước tính lấy ba điểm gần nhất, điểm càng gần có trọng số càng lớn.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[scale=1.1]
+\draw[->] (0,0)--(8,0) node[right]{đặc trưng 1}; \draw[->] (0,0)--(0,5) node[above]{đặc trưng 2};
+\foreach \p in {(1,1),(1.5,3.8),(2.2,2),(6.5,4),(7,1.5),(6,0.8),(2.8,4.3)} \fill[gray] \p circle (2.5pt);
+\foreach \p/\l in {(3.4,2.9)/1,(4.7,2.2)/2,(4.4,3.8)/3} {\draw[dashed] (4,2.7)--\p; \fill[black] \p circle (3pt) node[above right]{\small láng giềng \l};}
+\draw[thick] (4,2.7) circle (1.35);
+\node[draw,fill=white,inner sep=2pt] at (4,2.7) {$x$};
+\end{tikzpicture}
+\caption{Minh họa KNN với $K=3$ (dữ liệu giả định)}\label{fig:knn2d}
+\end{figure}
+
+\subsection{Giải thuật}
+Giải thuật \ref{alg:knn} mô tả bước suy luận đúng như cài đặt trong \texttt{predict.py}.
+
+\begin{algorithm}[H]
+\KwIn{Mẫu $x$; tập $(X,Y)$ đã chuẩn hóa; tham số $\mu,\sigma$; miền $[l_t,u_t]$ cho mỗi chỉ tiêu $t$}
+\KwOut{Vectơ $\hat y$ gồm 21 giá trị}
+Thay giá trị không hữu hạn của $x$ bằng trung vị đã lưu\;
+$z\leftarrow (x-\mu)/\sigma$\;
+\ForEach{mẫu $z_i\in X$}{tính $d_i=\lVert z-z_i\rVert_2$\;}
+$N\leftarrow$ ba chỉ số có $d_i$ nhỏ nhất\;
+\eIf{có $i\in N$ với $d_i\le 10^{-12}$}{$\hat y\leftarrow$ trung bình các $y_i$ trùng\;}{$\hat y\leftarrow$ trung bình $y_i$ với trọng số $1/d_i$\;}
+\ForEach{chỉ tiêu $t$}{$\hat y_t\leftarrow\min(u_t,\max(l_t,\hat y_t))$\;}
+\caption{Suy luận KNN đa đầu ra}\label{alg:knn}
+\end{algorithm}
+
+\subsection{Độ phức tạp và hạn chế}
+Cách tìm kiếm vét cạn tốn $O(np)$ cho khoảng cách và $O(n\log n)$ cho sắp xếp ở mỗi mẫu. Với $n$ cỡ nghìn, chi phí không đáng kể. Cấu trúc cây KD hoặc cây bóng chỉ cần thiết khi dữ liệu lớn hơn nhiều. Về hạn chế, khi số chiều tăng, khoảng cách tới láng giềng gần nhất và xa nhất tiến gần nhau, làm khái niệm láng giềng mất ý nghĩa \cite{beyer}; tám chiều chưa nghiêm trọng nhưng các đặc trưng ít liên quan vẫn gây nhiễu. Đầu ra của \gls{knn} là tổ hợp lồi của nhãn đã thấy nên không thể vượt ra ngoài miền huấn luyện. $K$ nhỏ cho độ chệch thấp và phương sai cao, nghĩa là một láng giềng bất thường có thể làm kết quả lệch mạnh.
+
+\section{Các mô hình đối chứng}
+\label{section:3.4}
+\subsection{Trung vị}
+Mô hình trung vị bỏ qua đặc trưng và luôn trả về trung vị nhãn của tập huấn luyện. Một mô hình học được điều gì đó từ đặc trưng thì phải vượt qua mốc này.
+
+\subsection{Hồi quy tuyến tính}
+Hồi quy tuyến tính giả định $\hat y=Wz+b$, với $W,b$ cực tiểu hóa tổng bình phương sai số. Mô hình ổn định, ít phương sai và ngoại suy được, nhưng không biểu diễn được quan hệ phi tuyến hay tương tác giữa vị trí và thời gian nếu không tạo thêm đặc trưng.
+
+\subsection{Rừng ngẫu nhiên}
+\gls{rf} \cite{breiman} huấn luyện nhiều cây quyết định, mỗi cây trên một mẫu lấy lại có hoàn lại và xét một tập con đặc trưng ngẫu nhiên khi tách nút. Dự đoán là trung bình các cây, nhờ đó giảm phương sai so với một cây đơn. Rừng bắt được quan hệ phi tuyến và tương tác, không cần chuẩn hóa. Đồ án dùng 80 cây với seed 42, các tham số khác để mặc định.
+
+\section{Độ đo đánh giá}
+\label{section:3.5}
+Với $m$ mẫu kiểm tra và một chỉ tiêu, ba độ đo được định nghĩa như sau:
+\begin{align}
+\mathrm{MAE}&=\frac1m\sum_{i=1}^{m}|y_i-\hat y_i|,\\
+\mathrm{RMSE}&=\sqrt{\frac1m\sum_{i=1}^{m}(y_i-\hat y_i)^2},\\
+R^2&=1-\frac{\sum_i (y_i-\hat y_i)^2}{\sum_i (y_i-\bar y)^2}.
+\end{align}
+\gls{mae} cho độ lệch điển hình theo đơn vị gốc. \gls{rmse} phạt sai số lớn mạnh hơn, nên khoảng cách giữa \gls{rmse} và \gls{mae} phản ánh mức độ xuất hiện của các sai số lớn. $R^2$ không có đơn vị, so mô hình với việc đoán trung bình của tập kiểm tra: bằng 1 là hoàn hảo, bằng 0 là ngang mốc, âm là kém hơn. Khi phương sai của nhãn kiểm tra gần 0, mẫu số rất nhỏ và $R^2$ có thể âm hàng nghìn; khi nhãn là hằng số thì $R^2$ không xác định. Vì vậy đồ án dùng trung vị $R^2$ giữa các chỉ tiêu làm con số tóm tắt, không dùng trung bình.
+
+\section{Đánh giá theo nhóm}
+\label{section:3.6}
+Kiểm định bằng cách chia ngẫu nhiên từng dòng giả định các dòng độc lập. Với dữ liệu lặp theo trạm, giả định này sai: mẫu quý I của một trạm ở tập huấn luyện gần như tiết lộ giá trị quý II cùng trạm ở tập kiểm tra. Kết quả đánh giá khi đó cao hơn thực tế khi áp dụng cho vị trí mới. Cách khắc phục là chia theo nhóm, mỗi trạm thuộc trọn vẹn một tập, được khuyến nghị cho dữ liệu có cấu trúc không gian, thời gian \cite{roberts}. Mở rộng của cách này là GroupKFold, lần lượt giữ lại từng phần nhóm, cho ước lượng ổn định hơn một lần chia.
+
+Hình \ref{fig:chia} so sánh hai cách chia trên ví dụ bốn trạm, mỗi trạm bốn quý. Ô đậm là mẫu kiểm tra.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[scale=0.7]
+\foreach \r in {0,...,3}{\foreach \c in {0,...,3}{\draw (\c,-\r) rectangle ++(1,-1); \draw (\c+8,-\r) rectangle ++(1,-1);} \node[left] at (0,-\r-0.5) {\small Trạm \the\numexpr\r+1\relax};}
+\foreach \c/\r in {1/0,3/1,0/2,2/3} \fill[black!60] (\c,-\r) rectangle ++(1,-1);
+\foreach \c in {0,...,3} \fill[black!60] (\c+8,-2) rectangle ++(1,-1);
+\node at (2,0.5) {\small Chia theo dòng}; \node at (10,0.5) {\small Chia theo trạm};
+\end{tikzpicture}
+\caption{Chia theo dòng và chia theo trạm}\label{fig:chia}
+\end{figure}
+
+Ở cách chia theo dòng, trạm nào cũng còn ba quý trong tập huấn luyện. Ở cách chia theo trạm, toàn bộ trạm 3 vắng mặt khi huấn luyện, đúng với tình huống ước tính tại vị trí mới.
+
+\section{Công nghệ sử dụng}
+\label{section:3.7}
+Bảng \ref{tab:congnghe} liệt kê công cụ của đồ án. Ngôn ngữ Python được chọn vì hệ sinh thái xử lý dữ liệu đầy đủ; scikit-learn \cite{sklearn} cung cấp các mô hình và thành phần Pipeline giúp ghép tiền xử lý với mô hình, tránh rò rỉ dữ liệu.
+
+\begin{table}[!htbp]\centering
+\begin{tabular}{|p{3.5cm}|p{3cm}|p{7cm}|}\hline
+\textbf{Công cụ} & \textbf{Phiên bản} & \textbf{Mục đích}\\\hline
+Python & từ 3.9 & Ngôn ngữ cài đặt\\\hline NumPy & từ 1.24 & Tính toán mảng\\\hline pandas & từ 2.0 & Đọc và biến đổi bảng\\\hline scikit-learn & từ 1.3 & Mô hình và độ đo\\\hline matplotlib & từ 3.7 & Vẽ biểu đồ\\\hline openpyxl & từ 3.1 & Đọc tệp Excel\\\hline JupyterLab & từ 4 & Sổ tay phân tích\\\hline unittest & thư viện chuẩn & Kiểm thử\\\hline
+\end{tabular}
+\caption{Công cụ và thư viện sử dụng}\label{tab:congnghe}
+\end{table}
+
+\end{document}

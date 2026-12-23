@@ -1,0 +1,76 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+\section{Khảo sát hiện trạng}
+\label{section:2.1}
+\subsection{Quan trắc truyền thống}
+Quan trắc truyền thống gồm lấy mẫu tại điểm cố định theo chu kỳ, đo nhanh một số đại lượng tại hiện trường và phân tích phần còn lại trong phòng thí nghiệm. Ưu điểm của cách làm này là giá trị thu được là số đo thực, có quy trình đảm bảo chất lượng và có giá trị pháp lý. Hạn chế là chu kỳ thưa, ở bộ dữ liệu của đồ án là một quý một lần, và số trạm hữu hạn. Giữa hai đợt đo hoặc giữa hai trạm không có thông tin.
+
+\subsection{Mô hình cơ chế}
+Mô hình cơ chế mô phỏng dòng chảy, khuếch tán và phản ứng hóa sinh bằng các phương trình vật lý. Cách tiếp cận này giải thích được nguyên nhân và ngoại suy được theo kịch bản, nhưng cần dữ liệu biên như lưu lượng sông, thủy triều, khí tượng, tải lượng nguồn thải và nhiều công sức hiệu chỉnh. Đồ án không có các dữ liệu đó nên không theo hướng này.
+
+\subsection{Mô hình học từ dữ liệu}
+Mô hình học máy tìm quan hệ thống kê giữa các đại lượng đã đo mà không mô tả cơ chế. Các họ phương pháp thường gặp gồm hồi quy tuyến tính, phương pháp dựa trên láng giềng, các tổ hợp cây quyết định và mạng nơ-ron. Ưu điểm là chỉ cần bảng quan trắc; nhược điểm là mô hình chỉ đáng tin trong miền dữ liệu đã thấy và kế thừa mọi sai sót của dữ liệu huấn luyện. Bảng \ref{tab:sosanhhuong} tóm tắt ba hướng.
+
+\begin{table}[!htbp]\centering
+\begin{tabular}{|p{3.2cm}|p{3.4cm}|p{3.4cm}|p{3cm}|}\hline
+\textbf{Tiêu chí} & \textbf{Phòng thí nghiệm} & \textbf{Mô hình cơ chế} & \textbf{Học máy}\\\hline
+Bản chất kết quả & Số đo & Mô phỏng & Ước tính thống kê\\\hline
+Dữ liệu cần & Mẫu nước & Biên, nguồn thải, khí tượng & Lịch sử quan trắc\\\hline
+Chi phí mỗi giá trị mới & Cao & Thấp sau hiệu chỉnh & Rất thấp\\\hline
+Ngoại suy & Không & Có điều kiện & Kém\\\hline
+\end{tabular}
+\caption{So sánh ba hướng tiếp cận}\label{tab:sosanhhuong}
+\end{table}
+
+\section{Nguồn dữ liệu}
+\label{section:2.2}
+Đồ án dùng ba tệp dữ liệu riêng, không công khai trong kho mã nguồn. Tệp thứ nhất là bảng tổng hợp quan trắc Quảng Ninh 2021--2025, mỗi năm một trang tính, mỗi dòng ứng với một trạm trong một quý. Tệp thứ hai là bảng tọa độ năm 2021, cho mã trạm cùng tọa độ phẳng X, Y. Tệp thứ ba là bản xuất của mô hình AquaMerge V4 ở định dạng JSON, chứa ma trận huấn luyện đã chuẩn hóa, tham số chuẩn hóa và miền giá trị của từng chỉ tiêu.
+
+\chohinh{excel_mau}{Cấu trúc bảng tính quan trắc gốc}
+
+Bảng \ref{tab:quymo} cho quy mô dữ liệu theo năm. Năm 2021 thiếu một dòng đủ nhãn do trạm NB10 quý III không có giá trị Fe. Năm 2025 có 180 dòng của quý I và II thiếu một số chỉ tiêu, còn 180 dòng quý III và IV không có số đọc được trong 24 cột đang xét, nên cả năm không có dòng nào dùng được cho huấn luyện.
+
+\begin{table}[!htbp]\centering
+\begin{tabular}{|c|c|c|c|}\hline
+\textbf{Năm} & \textbf{Số trạm} & \textbf{Số dòng trạm--quý} & \textbf{Đủ 21 nhãn}\\\hline
+2021 & 99 & 396 & 395\\\hline 2022 & 99 & 396 & 396\\\hline 2023 & 99 & 396 & 396\\\hline 2024 & 99 & 396 & 396\\\hline 2025 & 90 & 360 & 0\\\hline
+\textbf{Tổng} & \textbf{99} & \textbf{1.944} & \textbf{1.583}\\\hline
+\end{tabular}
+\caption{Quy mô dữ liệu theo năm}\label{tab:quymo}
+\end{table}
+
+Một điểm cần lưu ý là số quan sát độc lập ít hơn nhiều so với 1.583. Các dòng của cùng một trạm chia sẻ vị trí, điều kiện địa hình và nguồn tác động, nên tương quan mạnh với nhau. Điều này quyết định cách chia dữ liệu khi đánh giá, trình bày ở mục \ref{section:3.6}.
+
+\section{Phân tích yêu cầu}
+\label{section:2.3}
+\subsection{Tác nhân và chức năng}
+Hệ thống có hai tác nhân. Người phân tích dữ liệu chuẩn bị tệp đầu vào, huấn luyện và đánh giá mô hình. Người sử dụng kết quả cung cấp bản ghi mới có pH, nhiệt độ, \gls{tss}, tọa độ, thời gian và nhận về 21 giá trị ước tính. Biểu đồ trong Hình \ref{fig:usecase} mô tả các chức năng.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[uc/.style={ellipse,draw,align=center,minimum width=4.6cm,font=\small},ac/.style={rectangle,draw,rounded corners,align=center,font=\small\bfseries,minimum height=1cm}]
+\node[uc] (a) at (0,3) {UC1. Đọc và làm sạch dữ liệu};
+\node[uc] (b) at (0,1.5) {UC2. Đánh giá mô hình};
+\node[uc] (c) at (0,0) {UC3. Kiểm tra tọa độ};
+\node[uc] (d) at (0,-1.5) {UC4. Ước tính hàng loạt};
+\node[ac] (p) at (-5.5,1.5) {Người\\phân tích};
+\node[ac] (u) at (5.5,-1.5) {Người\\sử dụng};
+\draw (p)--(a.west) (p)--(b.west) (p)--(c.west) (u)--(d.east);
+\end{tikzpicture}
+\caption{Biểu đồ use case tổng quát}\label{fig:usecase}
+\end{figure}
+
+\subsection{Đặc tả use case}
+Bốn bảng dưới đây đặc tả các use case, gồm điều kiện trước, luồng chính, luồng ngoại lệ và kết quả.
+
+\newcommand{\uc}[6]{\begin{table}[!htbp]\centering\begin{tabular}{|p{3.5cm}|p{10cm}|}\hline
+\textbf{Tên} & #1\\\hline \textbf{Điều kiện trước} & #2\\\hline \textbf{Luồng chính} & #3\\\hline \textbf{Ngoại lệ} & #4\\\hline \textbf{Kết quả} & #5\\\hline
+\end{tabular}\caption{Đặc tả use case #6}\end{table}}
+\uc{Đọc và làm sạch dữ liệu}{Có tệp bảng tính quan trắc đúng cấu trúc.}{Đọc từng trang tính có tên chứa năm; chuẩn hóa tên cột, mã trạm và quý; chuyển giá trị chữ sang số; xử lý ngưỡng phát hiện; ghép các năm.}{Trùng khóa trạm--năm--quý thì dừng và báo lỗi.}{Một bảng dữ liệu thống nhất và danh sách giá trị DO đã hiệu chỉnh.}{UC1}
+\uc{Đánh giá mô hình}{Dữ liệu đã làm sạch và có tọa độ.}{Chia theo trạm; học bộ điền thiếu và chuẩn hóa trên tập huấn luyện; huấn luyện; tính MAE, RMSE, $R^2$.}{Chỉ tiêu hằng trên tập kiểm tra được gán $R^2$ không xác định.}{Tệp CSV chứa độ đo theo chỉ tiêu.}{UC2}
+\uc{Kiểm tra tọa độ}{Có cả bảng tọa độ X/Y và bản xuất V4.}{Khớp affine giữa hai hệ; loại dần điểm sai lệch; tính phần dư và mã gần nhất.}{Tập mã trạm không khớp hoặc còn dưới ba điểm thì dừng.}{Danh sách trạm cần xác minh.}{UC3}
+\uc{Ước tính hàng loạt}{Có bản xuất mô hình và tệp CSV đầu vào đủ 10 cột.}{Tạo 8 đặc trưng; chuẩn hóa; tìm ba láng giềng; lấy trung bình trọng số; chặn miền giá trị; ghi kết quả.}{Thời gian không kèm múi giờ hoặc mô hình sai định dạng thì báo lỗi; tệp đầu ra đã tồn tại thì không ghi đè.}{Tệp CSV 31 cột.}{UC4}
+
+\subsection{Yêu cầu phi chức năng}
+Về tính tái lập, mọi phép chia ngẫu nhiên phải có seed cố định. Về an toàn dữ liệu, tệp Excel, CSV và bản xuất mô hình bị loại khỏi hệ thống quản lý phiên bản bằng tệp \texttt{.gitignore}. Về khả năng chạy thử, người không có dữ liệu thật vẫn chạy được toàn bộ quy trình trên dữ liệu mô phỏng. Về phụ thuộc, phần suy luận chỉ dùng thư viện chuẩn của Python để dễ tích hợp. Về tính trung thực của kết quả, chương trình không được dùng giá trị ước tính từ hệ thống cũ làm nhãn huấn luyện.
+
+\end{document}
