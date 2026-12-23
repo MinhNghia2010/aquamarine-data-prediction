@@ -2,14 +2,18 @@
 
 Đồ án khoa học dữ liệu về ước tính 21 chỉ tiêu môi trường nước tại thời điểm quan trắc bằng KNN đa đầu ra. Bản Python này triển khai bước suy luận dựa trên cấu trúc xuất của AquaMerge V4.
 
-[Xem bảng sai số và biểu đồ thực nghiệm](results.ipynb) · [Notebook khám phá dữ liệu](analysis.ipynb)
+[Xem bảng sai số và biểu đồ thực nghiệm](notebooks/results.ipynb) · [Notebook khám phá dữ liệu](notebooks/analysis.ipynb)
+
+[Slide thuyết trình](docs/Ghep_data.pptx) · [Dữ liệu Excel](data/) · [Mã nguồn](src/) · [Kiểm thử](tests/)
+
+Chạy các lệnh từ thư mục gốc của dự án.
 
 ## Chạy nhanh
 
 Dùng Python 3.9 trở lên, chỉ cần thư viện chuẩn.
 
 ```bash
-python3 predict.py
+python3 src/predict.py
 python3 -m unittest -v
 ```
 
@@ -20,7 +24,7 @@ Ví dụ tính DO từ ba khoảng cách và ba giá trị DO đã biết cho k�
 Đặt bản xuất JSON và CSV được phép sử dụng trong thư mục private/ của máy cá nhân.
 
 ```bash
-python3 predict.py --model private/model-data.json --input private/prediction_input_merged.csv --output predictions.csv
+python3 src/predict.py --model private/model-data.json --input private/prediction_input_merged.csv --output predictions.csv
 ```
 
 Dùng tên đầu ra mới mỗi lần. CSV cần có 10 cột dưới đây. Chương trình bỏ qua các cột dự đoán cũ. Thời gian dùng ISO 8601 kèm múi giờ. Nhập số hợp lệ cho pH, Temp, TSS và tọa độ.
@@ -38,7 +42,7 @@ Mô hình dùng pH, nhiệt độ, TSS, vĩ độ, kinh độ, năm và hai thà
 Đã so sánh các đầu ra theo tên cột với 19.996 bản ghi đã ghép. Với sai số tuyệt đối cho phép 0,000001, các trạm 1, 2, 4 khớp 18/21 chỉ tiêu trên mỗi dòng, lệch DO, độ mặn và phosphat. Trạm 3 khớp 19/21, lệch độ mặn và độ trong. Chưa xác định nguyên nhân. CSV lưu các ước tính, không phải nhãn thực. Chạy lại bằng lệnh dưới đây nếu đã có thư mục private/lib và private/outputs.
 
 ```bash
-python3 audit.py private
+python3 src/audit.py private
 ```
 
 ## Khảo sát và huấn luyện
@@ -49,11 +53,11 @@ Chạy từ thư mục gốc, khuyến nghị Python 3.11. Mặc định chươn
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python experiment.py
-jupyter lab analysis.ipynb
+python src/experiment.py
+jupyter lab notebooks/analysis.ipynb
 ```
 
-Nếu được phép dùng bản xuất V4, chạy `python experiment.py --model private/lib/model-data.json` hoặc đổi MODEL trong notebook. Kết quả cho từng chỉ tiêu lưu tại outputs/v4/metrics.csv. Dữ liệu mô phỏng ghi vào outputs/demo/metrics.csv.
+Nếu được phép dùng bản xuất V4, chạy `python src/experiment.py --model private/lib/model-data.json` hoặc đổi MODEL trong notebook. Kết quả cho từng chỉ tiêu lưu tại outputs/v4/metrics.csv. Dữ liệu mô phỏng ghi vào outputs/demo/metrics.csv.
 
 ### Thử nghiệm trên bản xuất V4
 
@@ -68,7 +72,7 @@ Bộ huấn luyện gồm 1.583 dòng, 99 cặp tọa độ. Mã chia nhóm theo
 
 KNN đạt trung vị cao nhất trên lần chia này. Kết quả chỉ mang tính thăm dò. Bản xuất đã được điền thiếu từ trước, không thể phục hồi vị trí thiếu gốc. Thí nghiệm đảo chuẩn hóa rồi học lại bộ chuẩn hóa trên tập huấn luyện. Việc tách theo tọa độ chỉ xấp xỉ tách theo mã trạm. Đây là lần chia mới, khác quy trình chọn mô hình gốc với R² trung vị 0,284. Cần dữ liệu lịch sử thô và mã trạm để kiểm chứng độc lập. Không dùng các cột merged_ làm nhãn huấn luyện.
 
-**Cách tính R².** Tổng dầu, mỡ khoáng chỉ có một giá trị trong cả 1.583 mẫu. R² của biến này không xác định. Bản trước tính cả giá trị do sai số số học nên cho trung vị KNN 0,401. Sau khi loại chỉ tiêu hằng khỏi phép tính trung vị, kết quả là 0,371. MAE và RMSE vẫn được báo cáo đủ 21 chỉ tiêu. Xem benchmark.json để đọc 84 dòng kết quả tổng hợp, không chứa bản ghi gốc.
+**Cách tính R².** Tổng dầu, mỡ khoáng chỉ có một giá trị trong cả 1.583 mẫu. R² của biến này không xác định. Bản trước tính cả giá trị do sai số số học nên cho trung vị KNN 0,401. Sau khi loại chỉ tiêu hằng khỏi phép tính trung vị, kết quả là 0,371. MAE và RMSE vẫn được báo cáo đủ 21 chỉ tiêu. Xem [results/benchmark.json](results/benchmark.json) để đọc 84 dòng kết quả tổng hợp, không chứa bản ghi gốc.
 
 ## Huấn luyện từ số liệu Quảng Ninh
 
@@ -77,14 +81,14 @@ KNN đạt trung vị cao nhất trên lần chia này. Kết quả chỉ mang t
 1. Đặt demo_merge_strategy.py, train_optimized_merge_model.py và model_estimators.py trong private/scripts/. Chỉ sử dụng các module nội bộ đã kiểm tra.
 2. Đặt Tong hop NB.2021-2025.IN.xlsx và BangToaDo_2021_cleaned.csv trong private/Data Quảng Ninh/. Nếu thiếu Excel, bộ đọc sẽ dùng bộ BangToaDo_*_cleaned.csv theo năm. Kiểm tra đủ năm trước khi chạy.
 3. Cung cấp private/station_coordinates.csv với các cột station_id, latitude, longitude và một hàng cho mỗi mã trạm. Xác minh mã với nguồn tọa độ. Không mặc định thứ tự trạm trùng thứ tự tọa độ trong tệp thời tiết.
-4. Chạy python raw_qn.py. Kết quả lưu tại private/results/qn_metrics.csv. Mã chuẩn hóa tên chỉ tiêu, mã hóa quý, bỏ dòng trùng và dòng thiếu nhãn, chia nhóm theo mã trạm và huấn luyện bốn mô hình. Đây là thử nghiệm của đồ án, chưa tái lập bước dò tham số của hệ thống.
+4. Chạy python src/raw_qn.py. Kết quả lưu tại private/results/qn_metrics.csv. Mã chuẩn hóa tên chỉ tiêu, mã hóa quý, bỏ dòng trùng và dòng thiếu nhãn, chia nhóm theo mã trạm và huấn luyện bốn mô hình. Đây là thử nghiệm của đồ án, chưa tái lập bước dò tham số của hệ thống.
 
 ## Chạy từ hai file Excel, không cần bản xuất mô hình
 
-Đặt hai tệp trong private/ rồi chạy lệnh sau trong môi trường đã cài requirements.txt.
+Hai tệp đã có trong `data/`. Chạy lệnh sau trong môi trường đã cài requirements.txt.
 
 ```bash
-python3 station_xy.py "private/Tong hop NB.2021-2025.IN.xlsx" private/BangToaDo_2021_cleaned.xlsx
+python3 src/station_xy.py "data/Tong hop NB.2021-2025.IN.xlsx" data/BangToaDo_2021_cleaned.xlsx
 ```
 
-Xem [kiểm tra ghép tọa độ và kết quả từng chỉ tiêu](STATIONS.md). Kết quả được ghi vào outputs/xy_metrics.csv. Các tệp Excel thuộc bộ dữ liệu riêng, không có trong repo. [Phép tái lập V4](WORKBOOK.md) dùng tọa độ lấy từ bản xuất nên có mục đích khác.
+Xem [kiểm tra ghép tọa độ và kết quả từng chỉ tiêu](docs/STATIONS.md). Kết quả được ghi vào outputs/xy_metrics.csv. [Phép tái lập V4](docs/WORKBOOK.md) dùng tọa độ lấy từ bản xuất nên có mục đích khác.

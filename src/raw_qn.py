@@ -34,7 +34,7 @@ def prepare(loader, folder):
 
 
 if __name__ == '__main__':
-    folder = Path(__file__).resolve().parent / 'private'
+    folder = Path(__file__).resolve().parent.parent / 'private'
     sys.path.insert(0, str(folder / 'scripts'))
     import train_optimized_merge_model as loader
     X, y, groups = prepare(loader, folder)

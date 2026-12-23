@@ -1,5 +1,5 @@
 import unittest
-from predict import FEATURES, MEASURED, features, predict, weighted_mean
+from src.predict import FEATURES, MEASURED, features, predict, weighted_mean
 
 
 class TestModel(unittest.TestCase):

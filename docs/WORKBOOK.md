@@ -13,17 +13,17 @@ NB10 quý III/2021 thiếu Fe. Năm 2025 có 180 dòng quý I–II thiếu một
 
 ## Đối chiếu bằng bản xuất riêng
 
-Đặt Excel tại private/Tong hop NB.2021-2025.IN.xlsx và JSON tại private/lib/model-data.json. Sau khi cài requirements.txt, chạy từ thư mục dự án.
+Đặt Excel tại data/Tong hop NB.2021-2025.IN.xlsx và JSON tại private/lib/model-data.json. Sau khi cài requirements.txt, chạy từ thư mục dự án.
 
 ```bash
-python3 workbook.py "private/Tong hop NB.2021-2025.IN.xlsx" --model private/lib/model-data.json
+python3 src/workbook.py "data/Tong hop NB.2021-2025.IN.xlsx" --model private/lib/model-data.json
 ```
 
 Bỏ tùy chọn --model để chỉ thống kê Excel. Mã dùng 1.579 khóa duy nhất gồm ba thông số, năm, quý mã hóa và 21 nhãn để tra tọa độ 99 trạm trong bản xuất V4. Bốn dòng trùng khóa được phân biệt bằng tọa độ suy ra cho trạm. Sau khi ghép, 1.583/1.583 mẫu khớp một đối một trên 8 đặc trưng và 21 nhãn khi làm tròn 10 chữ số thập phân. Đây là đối chiếu hồi cứu có dùng nhãn để tìm lại liên kết trạm. Không dùng cách này để ghép trạm mới hoặc coi là xác minh địa lý độc lập.
 
 ## Tái lập phép chia theo mã trạm
 
-Seed 20260711, giữ riêng 20 trạm (320 mẫu), huấn luyện trên 79 trạm (1.263 mẫu). KNN có trọng số nghịch đảo khoảng cách, K = 3. Cả 20 R² có nghĩa khớp báo cáo V4 trong sai số 0,000001. Trung vị là 0,2734 sau khi bỏ R² của biến hằng. Số 0,2842 trong báo cáo cũ tính cả biến hằng. Thí nghiệm so sánh bốn mô hình trong results.ipynb dùng cách chia khác. Các kết quả dưới đây không đánh giá khả năng dự báo cho năm 2025.
+Seed 20260711, giữ riêng 20 trạm (320 mẫu), huấn luyện trên 79 trạm (1.263 mẫu). KNN có trọng số nghịch đảo khoảng cách, K = 3. Cả 20 R² có nghĩa khớp báo cáo V4 trong sai số 0,000001. Trung vị là 0,2734 sau khi bỏ R² của biến hằng. Số 0,2842 trong báo cáo cũ tính cả biến hằng. Thí nghiệm so sánh bốn mô hình trong [results.ipynb](../notebooks/results.ipynb) dùng cách chia khác. Các kết quả dưới đây không đánh giá khả năng dự báo cho năm 2025.
 
 | Chỉ tiêu | MAE | RMSE | R² |
 |---|---:|---:|---:|
