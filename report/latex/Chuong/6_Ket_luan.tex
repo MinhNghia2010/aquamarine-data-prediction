@@ -1,0 +1,12 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+\section{Kết luận}
+Đồ án đã xây dựng quy trình từ bảng tính quan trắc đến ước tính 21 chỉ tiêu nước, cài đặt lại phần suy luận của AquaMerge V4 bằng Python và đánh giá cùng ba mô hình đối chứng. Trả lời câu hỏi ở mục \ref{section:1.1}: từ pH, nhiệt độ, \gls{tss}, vị trí và thời gian, chỉ một phần nhỏ chỉ tiêu ước tính được ở mức tham khảo. Độ đục, độ mặn, Fe, \gls{do} và độ trong có kết quả khả quan. Phần lớn kim loại vết, chất dinh dưỡng và coliform chưa ước tính được. \gls{knn} đứng đầu trong TN1 nhưng trung vị $R^2$ chỉ nằm trong khoảng 0,15 đến 0,37 tùy thí nghiệm, nên hệ thống phù hợp để sàng lọc, không thay thế phân tích phòng thí nghiệm. Đóng góp đáng chú ý ngoài mô hình là hai phát hiện về dữ liệu: việc ngưỡng phát hiện đổi từ năm 2024 làm ba chỉ tiêu có $R^2$ cao giả và sự lệch tọa độ ở 30 trạm.
+
+\section{Hạn chế}
+Mỗi thí nghiệm mới có một lần chia, chưa có khoảng tin cậy. Giá trị $K=3$ kế thừa từ hệ thống cũ, chưa được dò lại; rừng ngẫu nhiên dùng tham số mặc định nên phép so sánh chưa công bằng tuyệt đối. Dữ liệu chỉ thuộc một tỉnh và một chu kỳ lấy mẫu theo quý. Bản xuất V4 đã điền thiếu từ trước. Nhiều chỉ tiêu có trên 90\% giá trị dưới ngưỡng, hồi quy không phù hợp với chúng.
+
+\section{Hướng phát triển}
+Việc đầu tiên là loại các chỉ tiêu bị kiểm duyệt gần hoàn toàn khỏi bài toán hồi quy và xác minh tọa độ NB70--NB99. Tiếp theo là đánh giá bằng GroupKFold lặp nhiều seed, báo cáo trung bình và độ lệch chuẩn, dò siêu tham số bằng kiểm định chéo lồng nhau theo trạm. Về đặc trưng, nên thử thí nghiệm loại bỏ từng nhóm để biết mô hình dựa vào đâu, biến đổi logarit cho biến lệch, và bổ sung lượng mưa, thủy triều, khoảng cách tới cửa sông hoặc nguồn thải. Về mô hình, có thể chọn mô hình riêng cho từng chỉ tiêu, thử gradient boosting, và với chỉ tiêu bị kiểm duyệt nặng thì chuyển sang bài toán phân loại vượt ngưỡng hay không. Cuối cùng, nếu triển khai, hệ thống cần kèm mức độ tin cậy, chẳng hạn khoảng cách tới láng giềng gần nhất, để người dùng biết khi nào không nên tin kết quả.
+
+\end{document}

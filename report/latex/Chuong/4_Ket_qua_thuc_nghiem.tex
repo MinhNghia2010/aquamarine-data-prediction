@@ -1,0 +1,154 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+\section{Thiết kế kiến trúc}
+\subsection{Kiến trúc tổng quan}
+Hệ thống được tổ chức theo kiểu đường ống dữ liệu gồm ba tầng. Tầng dữ liệu đọc bảng tính, bảng tọa độ và bản xuất mô hình. Tầng xử lý làm sạch, ghép và tạo đặc trưng. Tầng mô hình huấn luyện, đánh giá và suy luận. Hình \ref{fig:pipeline} mô tả luồng dữ liệu.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=6.2cm,minimum height=0.9cm,font=\small},>={Stealth}]
+\node[b] (a) {Excel quan trắc, bảng tọa độ};
+\node[b,below=0.6cm of a] (b) {Làm sạch, ghép theo mã trạm};
+\node[b,below=0.6cm of b] (c) {8 đặc trưng và 21 nhãn};
+\node[b,below=0.6cm of c] (d) {Chia tập theo trạm};
+\node[b,below=0.6cm of d] (e) {Điền thiếu, chuẩn hóa (học trên tập huấn luyện)};
+\node[b,below=0.6cm of e] (f) {Trung vị, Tuyến tính, Rừng ngẫu nhiên, KNN};
+\node[b,below=0.6cm of f] (g) {MAE, RMSE, $R^2$ từng chỉ tiêu};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g} \draw[->] (\x)--(\y);
+\end{tikzpicture}
+\caption{Đường ống xử lý dữ liệu và đánh giá}\label{fig:pipeline}
+\end{figure}
+
+\subsection{Thiết kế mô-đun}
+Mỗi tệp mã nguồn đảm nhiệm một phần của đường ống. Quan hệ phụ thuộc chỉ đi một chiều, như Hình \ref{fig:module}: \texttt{predict.py} nằm ở đáy, định nghĩa danh sách đặc trưng dùng chung; các mô-đun khác nhập danh sách này để đảm bảo cùng thứ tự cột.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[b/.style={draw,minimum width=3.4cm,minimum height=0.8cm,font=\small\ttfamily},>={Stealth}]
+\node[b] (p) at (0,0) {predict.py};
+\node[b] (w) at (-4.5,1.8) {workbook.py};
+\node[b] (e) at (0,1.8) {experiment.py};
+\node[b] (a) at (4.5,1.8) {audit.py};
+\node[b] (s) at (-4.5,3.6) {station\_xy.py};
+\node[b] (r) at (0,3.6) {raw\_qn.py};
+\draw[->] (w)--(p); \draw[->] (e)--(p); \draw[->] (a)--(p); \draw[->] (s)--(w); \draw[->] (r)--(e);
+\end{tikzpicture}
+\caption{Phụ thuộc giữa các mô-đun}\label{fig:module}
+\end{figure}
+
+\section{Thiết kế chi tiết}
+\subsection{Đọc và làm sạch dữ liệu}
+Hàm \texttt{load\_book} đọc mọi trang tính có tên chứa bốn chữ số năm, lấy 27 cột đầu, đổi tên ``Nhiệt độ'' thành \texttt{Temp} và ``Độ muối'' thành ``Độ mặn''. Số quý được trích từ cột kỳ quan trắc bằng biểu thức chính quy. Mã trạm dạng NB7 được đưa về NB07. Dấu phẩy thập phân được đổi thành dấu chấm trước khi trích số. Giá trị bắt đầu bằng \texttt{<} được chia đôi. Riêng \gls{do}, giá trị trên 20 được chia 10 liên tiếp; quy tắc này tác động đúng hai ô, 60,5 thành 6,05 và 596 thành 5,96, và hàm trả về danh sách các ô đã sửa để người dùng kiểm tra. Cuối cùng hàm từ chối dữ liệu nếu một cặp trạm--năm--quý xuất hiện hai lần.
+
+\subsection{Đặc trưng và nhãn}
+Bảng \ref{tab:dactrung} mô tả tám đặc trưng theo đúng thứ tự trong chương trình.
+
+\begin{table}[!htbp]\centering
+\begin{tabular}{|c|l|p{8cm}|}\hline
+\textbf{STT} & \textbf{Đặc trưng} & \textbf{Ý nghĩa}\\\hline
+1 & pH & Tính axit, kiềm của nước\\\hline 2 & Temp & Nhiệt độ nước\\\hline 3 & TSS & Tổng chất rắn lơ lửng\\\hline 4 & latitude & Vĩ độ trạm (hoặc tọa độ X)\\\hline 5 & longitude & Kinh độ trạm (hoặc tọa độ Y)\\\hline 6 & year & Năm lấy mẫu\\\hline 7 & quarter\_sin & Thành phần sin của quý\\\hline 8 & quarter\_cos & Thành phần cos của quý\\\hline
+\end{tabular}
+\caption{Tám đặc trưng đầu vào}\label{tab:dactrung}
+\end{table}
+
+Trong chế độ suy luận, năm và quý được suy từ thời điểm nhận dữ liệu sau khi đổi sang múi giờ Việt Nam. Chi tiết này quan trọng ở ranh giới năm: bản ghi lúc 18 giờ ngày 31/12/2025 theo UTC thuộc năm 2026 theo giờ Việt Nam.
+
+\subsection{Đánh giá}
+Hàm \texttt{evaluate} nhận ma trận đặc trưng, ma trận nhãn và mã nhóm. Nó dùng \texttt{GroupShuffleSplit} giữ 20\% số nhóm làm tập kiểm tra, khẳng định hai tập không chung nhóm, rồi lần lượt huấn luyện bốn pipeline giống nhau ở hai bước đầu. $R^2$ được tính riêng từng chỉ tiêu và gán thiếu nếu nhãn kiểm tra chỉ có một giá trị.
+
+\subsection{Định dạng vào ra}
+Tệp đầu vào của chế độ suy luận cần 10 cột: mã thiết bị, thời điểm, vĩ độ, kinh độ, vùng, COD, NH4, pH, nhiệt độ và \gls{tss}. Tệp đầu ra giữ 10 cột này và thêm 21 cột có tiền tố \texttt{merged\_}. \gls{cod} và NH4 được giữ nguyên để tương thích với hệ thống gốc, không tham gia mô hình.
+
+\section{Khám phá dữ liệu}
+\label{section:eda}
+Mục này trình bày phân bố và quan hệ của dữ liệu. Các hình được sinh bằng tệp \texttt{eda.py} từ bảng tính gốc.
+
+\subsection{Phân bố đầu vào}
+Trên 1.583 mẫu đủ nhãn, pH tập trung quanh 8,04 (từ 7,40 đến 8,25), nhiệt độ từ 17,2 đến 33,8 °C theo mùa. \gls{tss} lệch phải rõ: trung vị 5,7 nhưng lớn nhất 62,5. Vài mẫu lớn này chiếm khoảng cách lớn sau chuẩn hóa, nên biến đổi logarit là phương án nên thử.
+\chohinh{eda_dauvao}{Phân bố của pH, nhiệt độ và TSS}
+
+\subsection{Giá trị dưới giới hạn phát hiện}
+Ô ghi dấu \texttt{<} nghĩa là nồng độ thấp hơn ngưỡng của phép đo. Bảng \ref{tab:lod} và Hình \ref{fig:eda_lod} cho thấy nhiều chỉ tiêu gần như toàn bộ là giá trị dưới ngưỡng. Tổng xianua, Cr(VI), phenol và dầu mỡ khoáng đạt 100\% (làm tròn) trong giai đoạn 2021--2024, nên không còn thông tin định lượng.
+\begin{table}[!htbp]\centering\small\begin{tabular}{|p{9cm}|c|}\hline\textbf{Chỉ tiêu} & \textbf{Tỷ lệ dưới ngưỡng}\\\hline Xianua, Cr(VI), phenol, dầu mỡ khoáng & 100\%\\\hline Cd, Pb, coliform, Hg, phosphat & 92--98\%\\\hline Cu, Cr, Mn & 55--84\%\\\hline Amoni, Zn & 10--38\%\\\hline DO, độ mặn, độ trong, độ đục, florua, As, Fe & dưới 3\%\\\hline\end{tabular}\caption{Tỷ lệ ô dưới giới hạn phát hiện, 2021--2024}\label{tab:lod}\end{table}
+\chohinh{eda_lod}{Tỷ lệ giá trị dưới giới hạn phát hiện theo chỉ tiêu và năm}
+
+\subsection{Tương quan}
+Hệ số tương quan hạng Spearman được dùng vì ít nhạy với ngoại lệ. \gls{tss} tương quan rất mạnh với độ đục (0,95), nghịch với độ trong ($-0{,}71$) và độ mặn ($-0{,}54$). pH đi cùng độ mặn (0,63), độ trong (0,42) và \gls{do} (0,39). Nhiệt độ gần như không tương quan với đầu ra nào (lớn nhất 0,22 với As). Các chỉ tiêu có $R^2$ tốt ở mục sau đều thuộc nhóm có tương quan này.
+\chohinh{eda_tuongquan}{Ma trận tương quan Spearman giữa đầu vào và đầu ra}
+
+\subsection{Biến động theo thời gian}
+Hình \ref{fig:eda_thoigian} cho thấy tổng xianua, Cr(VI) và phenol là các đường phẳng tuyệt đối trong 2021--2023, rồi nhảy bậc đúng quý I/2024: ngưỡng xianua đổi từ 0,001 thành 0,003, Cr(VI) từ 0,005 thành 0,007, phenol từ 0,004 (một phần 2021 là 0,002) thành 0,0004. Đây là thay đổi của phép đo, không phải của môi trường.
+\chohinh{eda_thoigian}{Trung vị của một số chỉ tiêu theo quý}
+
+\subsection{Phân bố không gian}
+Bản đồ điểm theo tọa độ X, Y cho thấy các trạm tập trung thành cụm ven bờ. Hai trạm NB74 và NB78 nằm tách hẳn khỏi phần còn lại, nhiều khả năng do nhập sai tọa độ.
+\chohinh{eda_tram}{Vị trí các trạm quan trắc theo tọa độ X, Y}
+
+\section{Xây dựng và minh họa chương trình}
+\subsection{Các lệnh chính}
+Mã nguồn của đồ án được công bố tại:
+\begin{center}\mbox{\small\url{https://github.com/MinhNghia2010/aquamarine-data-prediction}}\end{center} Cài thư viện bằng \texttt{pip install -r requirements.txt}. Bảng \ref{tab:lenh} liệt kê các chế độ chạy.
+\begin{table}[!htbp]\centering\small
+\begin{tabular}{|p{4cm}|p{8.5cm}|}\hline
+\textbf{Chức năng} & \textbf{Lệnh}\\\hline
+Ví dụ tính DO & \texttt{python src/predict.py}\\\hline
+Kiểm thử & \texttt{python -m unittest -v}\\\hline
+Quy trình mô phỏng & \texttt{python src/experiment.py}\\\hline
+Bốn mô hình trên V4 & \texttt{python src/experiment.py --model <json>}\\\hline
+Tái lập V4 & \texttt{python src/workbook.py <excel> --model <json>}\\\hline
+Huấn luyện từ Excel & \texttt{python src/station\_xy.py <excel> <toado>}\\\hline
+Ước tính hàng loạt & \texttt{python src/predict.py --model <json> --input <csv>}\\\hline
+\end{tabular}
+\caption{Các lệnh của chương trình}\label{tab:lenh}
+\end{table}
+\chohinh{chay_demo}{Kết quả chạy ví dụ và kiểm thử trên dòng lệnh}
+\chohinh{chay_excel}{Kết quả chạy huấn luyện từ hai tệp Excel}
+
+\section{Kiểm thử}
+Ba kiểm thử đơn vị kiểm tra những chỗ dễ sai nhất của phần suy luận, như Bảng \ref{tab:test}. Cả ba đều đạt.
+\begin{table}[!htbp]\centering\small
+\begin{tabular}{|p{4.6cm}|p{5.8cm}|p{2.9cm}|}\hline
+\textbf{Kiểm thử} & \textbf{Nội dung} & \textbf{Mong đợi}\\\hline
+\texttt{test\_do} & Trung bình trọng số của ba láng giềng & 5,89 mg/L\\\hline
+\texttt{test\_exact} & Có hai mẫu trùng, một mẫu khác & Trung bình hai mẫu trùng: 3\\\hline
+\texttt{test\_synthetic}\newline\texttt{\_record} & Ranh giới năm theo giờ Việt Nam, chặn miền giá trị, đủ 31 cột & Năm 2026; giá trị bị chặn ở 3\\\hline
+\end{tabular}
+\caption{Các ca kiểm thử}\label{tab:test}
+\end{table}
+
+Ngoài kiểm thử đơn vị, \texttt{audit.py} so đầu ra của bản Python với 19.996 bản ghi mà hệ thống gốc đã lưu, dung sai tuyệt đối $10^{-6}$. Trạm 1, 2 và 4 khớp 18/21 chỉ tiêu, lệch ở \gls{do}, độ mặn và phosphat; trạm 3 khớp 19/21, lệch ở độ mặn và độ trong. Nguyên nhân chưa xác định. Phép so này kiểm tra tính đúng của cài đặt, không đo độ chính xác so với thực tế.
+
+\section{Thực nghiệm và đánh giá}
+\subsection{Thiết lập}
+Ba thí nghiệm được thực hiện, tóm tắt trong Bảng \ref{tab:tn}. Tập huấn luyện gồm 1.263 mẫu, tập kiểm tra gồm 320 mẫu của 20 nhóm vị trí.
+\begin{table}[!htbp]\centering
+\begin{tabular}{|c|l|l|l|}\hline
+\textbf{Mã} & \textbf{Tọa độ} & \textbf{Phép chia} & \textbf{Mô hình}\\\hline
+TN1 & Bản xuất V4 & Theo tọa độ, seed 42 & Cả bốn\\\hline TN2 & Bản xuất V4 & Theo mã trạm, seed 20260711 & KNN\\\hline TN3 & X/Y từ Excel & Như TN2 & KNN\\\hline
+\end{tabular}
+\caption{Ba thí nghiệm}\label{tab:tn}
+\end{table}
+Bản xuất V4 đã được điền thiếu từ trước nên không khôi phục được vị trí thiếu gốc. Trong TN1, chương trình đảo phép chuẩn hóa rồi học lại bộ chuẩn hóa trên tập huấn luyện.
+
+\subsection{So sánh bốn mô hình}
+Hình \ref{fig:f1} và Bảng \ref{tab:sosanh} cho kết quả TN1.
+\chohinh{f1}{Trung vị $R^2$ trên 20 chỉ tiêu (TN1)}
+\input{bang_sosanh}
+\gls{knn} có trung vị $R^2$ cao nhất, 0,371, so với 0,208 của rừng ngẫu nhiên và 0,134 của hồi quy tuyến tính. Mô hình trung vị có $R^2$ âm ở cả 20 chỉ tiêu, đúng với bản chất là mốc tối thiểu. Xét \gls{mae}, \gls{knn} thấp hơn rừng ngẫu nhiên ở 19/20 chỉ tiêu và thấp hơn hồi quy tuyến tính ở 18/20. Xét \gls{rmse}, ưu thế thu hẹp còn 13/20 và 10/20. Khác biệt này cho thấy \gls{knn} thường dự đoán sát hơn nhưng đôi khi sai rất nhiều, phù hợp với đặc điểm phương sai cao khi $K=3$.
+
+\subsection{Kết quả theo từng chỉ tiêu}
+\chohinh{f2}{$R^2$ của KNN theo chỉ tiêu (không vẽ Cr và coliform)}
+Có thể chia chỉ tiêu thành bốn nhóm. Nhóm thứ nhất gồm độ đục (0,80), độ mặn (0,78), Fe (0,67), \gls{do} (0,64) và độ trong (0,51), có tín hiệu đủ để tham khảo. Riêng độ đục, hồi quy tuyến tính đạt 0,92, cao hơn \gls{knn}, gợi ý quan hệ gần tuyến tính với \gls{tss}. Độ mặn chủ yếu do vị trí quyết định, nên phương pháp dựa trên láng giềng khai thác tốt. Nhóm thứ hai gồm tổng xianua, Cr(VI) và phenol có $R^2$ quanh 0,95; mục \ref{section:5.1} giải thích vì sao chưa nên tin các con số này. Nhóm thứ ba gồm As (0,47), florua (0,40) và Zn (0,34), mức trung bình. Nhóm cuối gồm Hg, Cu, Pb, phosphat, amoni, Cd, Mn, Cr và coliform, có $R^2$ gần 0 hoặc âm, tức là tám đặc trưng hiện tại không chứa đủ thông tin.
+
+Coliform có $R^2=-9487$. Nguyên nhân là tập kiểm tra gần như không biến thiên ở chỉ tiêu này, mô hình trung vị chỉ có \gls{rmse} 0,25, trong khi \gls{knn} lấy phải láng giềng có giá trị lớn làm \gls{rmse} lên 21,1. Ở TN2 với phép chia khác, $R^2$ của coliform là $-0{,}25$.
+
+\subsection{Ảnh hưởng của phép chia và tọa độ}
+\begin{table}[!htbp]\centering
+\begin{tabular}{|c|c|c|}\hline \textbf{TN1} & \textbf{TN2} & \textbf{TN3}\\\hline 0,371 & 0,273 & 0,147\\\hline\end{tabular}
+\caption{Trung vị $R^2$ của KNN trong ba thí nghiệm}\label{tab:ba}
+\end{table}
+Từ TN1 sang TN2 chỉ đổi phép chia, trung vị giảm 0,098. Với 20 nhóm kiểm tra, việc chọn trạm nào đã làm kết quả thay đổi đáng kể, nên một lần chia không đủ để kết luận chính xác. Từ TN2 sang TN3 giữ nguyên tập kiểm tra nhưng đổi tọa độ, trung vị giảm tiếp 0,126; V4 cao hơn ở 17/20 chỉ tiêu. Chênh lệch này có thể đến từ cách biểu diễn tọa độ hoặc từ sai lệch ghép trạm, bàn ở mục \ref{section:5.2}. Bảng \ref{tab:tn23} trình bày chi tiết.
+\input{bang_tn23}
+
+\section{Triển khai}
+Chương trình chạy bằng dòng lệnh trên máy cá nhân, không cần máy chủ. Phần suy luận chỉ cần thư viện chuẩn nên có thể đưa vào một dịch vụ khác bằng cách gọi hàm \texttt{predict}. Trước khi dùng thật cần bổ sung ba việc: cảnh báo khi đầu vào nằm ngoài miền huấn luyện, chỉ trả về những chỉ tiêu đã chứng minh được chất lượng, và gắn nhãn ``ước tính'' rõ ràng để không nhầm với số đo.
+
+\end{document}

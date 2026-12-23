@@ -1,0 +1,9 @@
+BO SUNG ANH
+1. pip install -r ..\..\requirements.txt
+2. python eda.py "..\..\data\Tong hop NB.2021-2025.IN.xlsx" ..\..\data\BangToaDo_2021_cleaned.xlsx
+3. python anh.py ; python gen.py ; python chi_tiet.py
+
+BIEN DICH (PowerShell, trong report\latex)
+pdflatex DoAn.tex; bibtex DoAn; pdflatex DoAn.tex; pdflatex DoAn.tex
+
+SUA TEN NHOM: Bia.tex

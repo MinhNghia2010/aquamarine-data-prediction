@@ -1,0 +1,7 @@
+% \chohinh{tenfile}{chú thích}: chèn figures/tenfile.png nếu có, nếu chưa thì để khung trống
+\newcommand{\chohinh}[2]{%
+\begin{figure}[!htbp]\centering
+\IfFileExists{figures/#1.png}{\includegraphics[width=0.9\textwidth,height=0.42\textheight,keepaspectratio]{figures/#1.png}}{%
+\fbox{\begin{minipage}[c][5.5cm][c]{0.85\textwidth}\centering\itshape Chờ bổ sung ảnh: \texttt{\detokenize{figures/#1.png}}\end{minipage}}}
+\caption{#2}\label{fig:#1}
+\end{figure}}
