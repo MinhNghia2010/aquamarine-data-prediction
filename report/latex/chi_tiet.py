@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 import numpy as np
-here=Path(__file__).parent; repo=here.parents[1]; fig=here/'figures'
+here=Path(__file__).resolve().parent; repo=here.parents[1]; fig=here/'figures'
 R={}
-for r in json.load(open(repo/'benchmark.json',encoding='utf8')): R.setdefault(r['model'],{})[r['target']]=r
+for r in json.load(open(repo/'results/benchmark.json',encoding='utf8')): R.setdefault(r['model'],{})[r['target']]=r
 M=['Median','Linear','Forest','KNN-3']; L=['Trung vị','Tuyến tính','Rừng ngẫu nhiên','KNN']
 COL=['#bfc3c9','#5a5f68','#e09a0b','#c00000']
 plt.rcParams.update({'font.family':'Times New Roman','font.size':11})
@@ -31,12 +31,12 @@ G=[('Nhóm vật lý và hóa lý',[
 ('Florua','Anion có sẵn tự nhiên trong nước biển, cũng có thể đến từ nguồn công nghiệp.',
  'Kết quả tăng dần theo thứ tự tuyến tính (0,22), rừng ngẫu nhiên (0,30), KNN (0,40). Florua trong nước ven bờ có xu hướng biến thiên cùng độ mặn, nên thông tin vị trí giúp ích phần nào. Mức này chỉ đủ để tham khảo xu hướng.'),
 ('Coliform','Nhóm vi khuẩn chỉ thị ô nhiễm phân. Số lượng có phân bố rất lệch, phần lớn thấp nhưng thỉnh thoảng tăng vọt.',
- '$R^2$ âm hàng nghìn đến hàng chục nghìn ở cả ba mô hình học. Nguyên nhân là tập kiểm tra gần như không biến thiên nên mẫu số của $R^2$ rất nhỏ. Với chỉ tiêu dạng này nên chuyển sang bài toán phân loại vượt ngưỡng, hoặc ít nhất biến đổi logarit và đánh giá bằng MAE.')]),
+ '$R^2$ âm hàng nghìn đến hàng chục nghìn ở cả ba mô hình học. Tới 94\\% ô ghi dưới ngưỡng và cả năm 2024 đều là \\texttt{<2}, nên tập kiểm tra gần như không biến thiên và mẫu số của $R^2$ rất nhỏ. Với chỉ tiêu dạng này nên chuyển sang bài toán phân loại vượt ngưỡng, hoặc ít nhất biến đổi logarit và đánh giá bằng MAE.')]),
 ('Nhóm độc chất hữu cơ và xianua',[
 ('Tổng xianua','Gồm các hợp chất chứa nhóm CN, độc tính cao, thường ở nồng độ rất thấp trong môi trường.',
- '$R^2$ lần lượt 0,60, 0,70 và 0,95. Kết quả cao bất thường đối với một độc chất nồng độ vết. Như phân tích ở chương sau, dữ liệu kiểm tra khớp với trường hợp chỉ có hai giá trị, gắn với một năm. Không dùng con số này làm bằng chứng cho khả năng ước tính xianua.'),
+ '$R^2$ lần lượt 0,60, 0,70 và 0,95. Kết quả này là giả: 100\\% ô (làm tròn) ghi dưới ngưỡng, và ngưỡng đổi từ 0,001 thành 0,003 năm 2024, nên mô hình chỉ đoán năm lấy mẫu. Không dùng con số này làm bằng chứng cho khả năng ước tính xianua.'),
 ('Tổng phenol','Nhóm hợp chất hữu cơ có vòng thơm gắn nhóm hydroxyl, có nguồn gốc từ công nghiệp và phân hủy hữu cơ.',
- 'Hành vi giống xianua: ngay cả hồi quy tuyến tính cũng đạt 0,54, KNN đạt 0,95. Sự tương đồng này củng cố giả thuyết về một thay đổi trong cách ghi số liệu theo năm. Cần kiểm tra tỷ lệ ô dưới ngưỡng trước khi kết luận.'),
+ 'Hành vi giống xianua: ngay cả hồi quy tuyến tính cũng đạt 0,54, KNN đạt 0,95. Nguyên nhân là ngưỡng phát hiện đổi từ 0,004 thành 0,0004 năm 2024, trong khi gần như mọi ô đều dưới ngưỡng. Đây cũng là kết quả giả.'),
 ('Tổng dầu, mỡ khoáng','Đại diện cho ô nhiễm dầu từ tàu thuyền, cảng và kho xăng dầu.',
  'Toàn bộ 1.583 mẫu chỉ có một giá trị. MAE và RMSE gần 0 vì mọi mô hình chỉ cần lặp lại giá trị đó, còn $R^2$ không xác định. Chỉ tiêu này không mang thông tin học máy và nên được loại khỏi đầu ra, hoặc thay bằng thông báo dưới ngưỡng phát hiện.')]),
 ('Nhóm kim loại và á kim',[
@@ -91,5 +91,5 @@ for group,items in G:
             s.append(f'\\begin{{center}}\\includegraphics[width=0.72\\textwidth]{{figures/{fn(i)}}}\\captionof{{figure}}{{RMSE tương đối của chỉ tiêu {name}}}\\end{{center}}\n')
         s.append(note+'\n\n')
 assert i==21
-s.append('\\section{Khuyến nghị sử dụng}\nTổng hợp các phân tích trên, nhóm đề xuất chia đầu ra thành ba mức như Bảng \\ref{tab:muc}. Phân mức này dựa trên một lần chia của TN1 và cần được xác nhận lại bằng GroupKFold.\n\\begin{table}[!htbp]\\centering\\begin{tabular}{|p{3cm}|p{5.5cm}|p{5cm}|}\\hline\\textbf{Mức} & \\textbf{Chỉ tiêu} & \\textbf{Cách dùng}\\\\\\hline Tham khảo được & DO, độ mặn, độ trong, độ đục, Fe & Hiển thị kèm cảnh báo là giá trị ước tính\\\\\\hline Cần xác minh & Xianua, Cr(VI), phenol, As, florua, Zn & Chỉ dùng nội bộ để phân tích thêm\\\\\\hline Không sử dụng & Các chỉ tiêu còn lại & Không trả về giá trị ước tính\\\\\\hline\\end{tabular}\\caption{Ba mức sử dụng đề xuất}\\label{tab:muc}\\end{table}\n\\end{document}\n')
+s.append('\\section{Khuyến nghị sử dụng}\nTổng hợp các phân tích trên, nhóm đề xuất chia đầu ra thành ba mức như Bảng \\ref{tab:muc}. Phân mức này dựa trên một lần chia của TN1 và cần được xác nhận lại bằng GroupKFold.\n\\begin{table}[!htbp]\\centering\\begin{tabular}{|p{3cm}|p{5.5cm}|p{5cm}|}\\hline\\textbf{Mức} & \\textbf{Chỉ tiêu} & \\textbf{Cách dùng}\\\\\\hline Tham khảo được & DO, độ mặn, độ trong, độ đục, Fe & Hiển thị kèm cảnh báo là giá trị ước tính\\\\\\hline Cần xác minh & As, florua, Zn & Chỉ dùng nội bộ để phân tích thêm\\\\\\hline Không sử dụng & Các chỉ tiêu còn lại & Không trả về giá trị ước tính\\\\\\hline\\end{tabular}\\caption{Ba mức sử dụng đề xuất}\\label{tab:muc}\\end{table}\n\\end{document}\n')
 (here/'Chuong'/'5_Phan_tich_chi_tieu.tex').write_text(''.join(s),encoding='utf8')

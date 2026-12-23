@@ -4,7 +4,7 @@ import re, sys
 from pathlib import Path
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 import numpy as np, pandas as pd
-here=Path(__file__).parent; sys.path.insert(0,str(here.parents[1]))
+here=Path(__file__).resolve().parent; sys.path.insert(0,str(here.parents[1]/'src'))
 from workbook import load_book, SENSORS, TARGETS
 fig=here/'figures'
 def save(n): plt.tight_layout(); plt.savefig(fig/n,dpi=180); plt.close()
@@ -17,7 +17,7 @@ for name,fr in pd.read_excel(sys.argv[1],header=1,sheet_name=None).items():
     if not y: continue
     fr.columns=[' '.join(str(c).split()) for c in fr.columns]
     fr=fr.rename(columns={'Độ muối':'Độ mặn'})
-    lod[y[0]]={t:fr[t].astype(str).str.strip().str.startswith('<').mean() for t in TARGETS if t in fr}
+    lod[y[0]]={t:fr[t].dropna().astype(str).str.strip().str.startswith('<').mean() for t in TARGETS if t in fr}
 m=pd.DataFrame(lod).reindex(TARGETS)
 def heat(a,xl,yl,n,size,cmap,lo,hi):
     plt.figure(figsize=size); plt.imshow(a,aspect='auto',cmap=cmap,vmin=lo,vmax=hi); plt.colorbar()
@@ -32,7 +32,7 @@ for a,k in zip(ax.flat,key): a.plot(x,g[k],marker='.',color='#c00000'); a.set_ti
 save('eda_thoigian.png')
 if len(sys.argv)>2:
     from station_xy import coordinates
-    p=coordinates(sys.argv[2]); plt.figure(figsize=(8,6)); plt.scatter(p.X,p.Y,s=14,color='#c00000')
-    for r in p.itertuples(): plt.annotate(r.station[2:],(r.X,r.Y),fontsize=6)
-    plt.xlabel('X'); plt.ylabel('Y'); save('eda_tram.png')
+    p=coordinates(sys.argv[2]); plt.figure(figsize=(8,6)); plt.scatter(p.Y,p.X,s=14,color='#c00000')
+    for r in p.itertuples(): plt.annotate(r.station[2:],(r.Y,r.X),fontsize=6)
+    plt.xlabel('Y'); plt.ylabel('X'); save('eda_tram.png')
 print('Đã ghi ảnh vào',fig)

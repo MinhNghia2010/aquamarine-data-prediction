@@ -59,26 +59,27 @@ Tệp đầu vào của chế độ suy luận cần 10 cột: mã thiết bị,
 
 \section{Khám phá dữ liệu}
 \label{section:eda}
-Mục này trình bày phân bố và quan hệ của dữ liệu. Các hình được sinh bằng tệp \texttt{eda.py} từ bảng tính gốc; hình chưa có dữ liệu được để khung trống.
+Mục này trình bày phân bố và quan hệ của dữ liệu. Các hình được sinh bằng tệp \texttt{eda.py} từ bảng tính gốc.
 
 \subsection{Phân bố đầu vào}
-Ba đại lượng đo trực tiếp cần được xem về dạng phân bố, ngoại lệ và đơn vị. Phân bố lệch phải, thường gặp ở \gls{tss}, làm vài mẫu lớn chiếm khoảng cách lớn sau chuẩn hóa; khi đó biến đổi logarit là phương án nên thử.
+Trên 1.583 mẫu đủ nhãn, pH tập trung quanh 8,04 (từ 7,40 đến 8,25), nhiệt độ từ 17,2 đến 33,8 °C theo mùa. \gls{tss} lệch phải rõ: trung vị 5,7 nhưng lớn nhất 62,5. Vài mẫu lớn này chiếm khoảng cách lớn sau chuẩn hóa, nên biến đổi logarit là phương án nên thử.
 \chohinh{eda_dauvao}{Phân bố của pH, nhiệt độ và TSS}
 
 \subsection{Giá trị dưới giới hạn phát hiện}
-Tỷ lệ ô có dấu \texttt{<} theo chỉ tiêu và theo năm cho biết chỉ tiêu nào thực chất bị kiểm duyệt. Chỉ tiêu có tỷ lệ cao mang rất ít thông tin định lượng, và sự thay đổi tỷ lệ giữa các năm là dấu hiệu cần kiểm tra ngưỡng.
+Ô ghi dấu \texttt{<} nghĩa là nồng độ thấp hơn ngưỡng của phép đo. Bảng \ref{tab:lod} và Hình \ref{fig:eda_lod} cho thấy nhiều chỉ tiêu gần như toàn bộ là giá trị dưới ngưỡng. Tổng xianua, Cr(VI), phenol và dầu mỡ khoáng đạt 100\% (làm tròn) trong giai đoạn 2021--2024, nên không còn thông tin định lượng.
+\begin{table}[!htbp]\centering\small\begin{tabular}{|p{9cm}|c|}\hline\textbf{Chỉ tiêu} & \textbf{Tỷ lệ dưới ngưỡng}\\\hline Xianua, Cr(VI), phenol, dầu mỡ khoáng & 100\%\\\hline Cd, Pb, coliform, Hg, phosphat & 92--98\%\\\hline Cu, Cr, Mn & 55--84\%\\\hline Amoni, Zn & 10--38\%\\\hline DO, độ mặn, độ trong, độ đục, florua, As, Fe & dưới 3\%\\\hline\end{tabular}\caption{Tỷ lệ ô dưới giới hạn phát hiện, 2021--2024}\label{tab:lod}\end{table}
 \chohinh{eda_lod}{Tỷ lệ giá trị dưới giới hạn phát hiện theo chỉ tiêu và năm}
 
 \subsection{Tương quan}
-Hệ số tương quan hạng Spearman được dùng vì ít nhạy với ngoại lệ. Cặp \gls{tss} và độ đục được kỳ vọng tương quan dương do cùng phản ánh hạt lơ lửng.
+Hệ số tương quan hạng Spearman được dùng vì ít nhạy với ngoại lệ. \gls{tss} tương quan rất mạnh với độ đục (0,95), nghịch với độ trong ($-0{,}71$) và độ mặn ($-0{,}54$). pH đi cùng độ mặn (0,63), độ trong (0,42) và \gls{do} (0,39). Nhiệt độ gần như không tương quan với đầu ra nào (lớn nhất 0,22 với As). Các chỉ tiêu có $R^2$ tốt ở mục sau đều thuộc nhóm có tương quan này.
 \chohinh{eda_tuongquan}{Ma trận tương quan Spearman giữa đầu vào và đầu ra}
 
 \subsection{Biến động theo thời gian}
-Trung vị theo từng quý cho thấy tính mùa vụ và các bước nhảy giữa các năm. Bước nhảy đột ngột, đồng loạt ở mọi trạm thường liên quan đến thay đổi phương pháp đo hơn là thay đổi môi trường.
+Hình \ref{fig:eda_thoigian} cho thấy tổng xianua, Cr(VI) và phenol là các đường phẳng tuyệt đối trong 2021--2023, rồi nhảy bậc đúng quý I/2024: ngưỡng xianua đổi từ 0,001 thành 0,003, Cr(VI) từ 0,005 thành 0,007, phenol từ 0,004 (một phần 2021 là 0,002) thành 0,0004. Đây là thay đổi của phép đo, không phải của môi trường.
 \chohinh{eda_thoigian}{Trung vị của một số chỉ tiêu theo quý}
 
 \subsection{Phân bố không gian}
-Bản đồ điểm theo tọa độ X, Y giúp phát hiện trạm đặt sai vị trí và cho thấy các trạm gần nhau có giá trị tương tự hay không.
+Bản đồ điểm theo tọa độ X, Y cho thấy các trạm tập trung thành cụm ven bờ. Hai trạm NB74 và NB78 nằm tách hẳn khỏi phần còn lại, nhiều khả năng do nhập sai tọa độ.
 \chohinh{eda_tram}{Vị trí các trạm quan trắc theo tọa độ X, Y}
 
 \section{Xây dựng và minh họa chương trình}
@@ -88,13 +89,13 @@ Mã nguồn của đồ án được công bố tại:
 \begin{table}[!htbp]\centering\small
 \begin{tabular}{|p{4cm}|p{8.5cm}|}\hline
 \textbf{Chức năng} & \textbf{Lệnh}\\\hline
-Ví dụ tính DO & \texttt{python predict.py}\\\hline
+Ví dụ tính DO & \texttt{python src/predict.py}\\\hline
 Kiểm thử & \texttt{python -m unittest -v}\\\hline
-Quy trình mô phỏng & \texttt{python experiment.py}\\\hline
-Bốn mô hình trên V4 & \texttt{python experiment.py --model <json>}\\\hline
-Tái lập V4 & \texttt{python workbook.py <excel> --model <json>}\\\hline
-Huấn luyện từ Excel & \texttt{python station\_xy.py <excel> <toado>}\\\hline
-Ước tính hàng loạt & \texttt{python predict.py --model <json> --input <csv>}\\\hline
+Quy trình mô phỏng & \texttt{python src/experiment.py}\\\hline
+Bốn mô hình trên V4 & \texttt{python src/experiment.py --model <json>}\\\hline
+Tái lập V4 & \texttt{python src/workbook.py <excel> --model <json>}\\\hline
+Huấn luyện từ Excel & \texttt{python src/station\_xy.py <excel> <toado>}\\\hline
+Ước tính hàng loạt & \texttt{python src/predict.py --model <json> --input <csv>}\\\hline
 \end{tabular}
 \caption{Các lệnh của chương trình}\label{tab:lenh}
 \end{table}

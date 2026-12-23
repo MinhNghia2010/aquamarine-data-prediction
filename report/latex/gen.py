@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 from statistics import median
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-here=Path(__file__).parent; repo=here.parents[1]
+here=Path(__file__).resolve().parent; repo=here.parents[1]
 R={}
-for r in json.load(open(repo/'benchmark.json',encoding='utf8')): R.setdefault(r['model'],{})[r['target']]=r
+for r in json.load(open(repo/'results/benchmark.json',encoding='utf8')): R.setdefault(r['model'],{})[r['target']]=r
 T=list(R['KNN-3']); V=[t for t in T if R['KNN-3'][t]['R2'] is not None]
 n=lambda v,k: '--' if v is None else ('$-$' if v<-5e-4 else '')+f'{abs(v):.{k}f}'.replace('.',',')
 def g(v): 
@@ -19,7 +19,7 @@ for m,l in names.items():
     w=['--','--'] if m=='KNN-3' else [str(sum(R['KNN-3'][t][k]<R[m][t][k] for t in V)) for k in ('MAE','RMSE')]
     rows+=f'{l} & {n(median(v),3)} & {sum(x>=.5 for x in v)} & {sum(x<0 for x in v)} & {w[0]} & {w[1]}\\\\\\hline\n'
 (out/'bang_sosanh.tex').write_text('\\begin{table}[!htbp]\\centering\\small\n\\begin{tabular}{|p{3.3cm}|p{1.6cm}|p{1.5cm}|p{1.4cm}|p{1.8cm}|p{1.8cm}|}\\hline\n\\textbf{Mô hình} & \\textbf{Trung vị $R^2$} & \\textbf{$R^2\\ge0{,}5$} & \\textbf{$R^2<0$} & \\textbf{KNN hơn MAE} & \\textbf{KNN hơn RMSE}\\\\\\hline\n'+rows+'\\end{tabular}\n\\caption{So sánh bốn mô hình trên 20 chỉ tiêu}\\label{tab:sosanh}\n\\end{table}\n',encoding='utf8')
-st=[[c.strip() for c in l.strip().strip('|').split('|')] for l in open(repo/'STATIONS.md',encoding='utf8') if l.startswith('| ')][1:]
+st=[[c.strip() for c in l.strip().strip('|').split('|')] for l in open(repo/'docs/STATIONS.md',encoding='utf8') if l.startswith('| ')][1:]
 rows=''.join(f"{r[0]} & {r[1]} & {r[2]} & {r[3].replace('N/A','--')} & {r[4].replace('N/A','--')}\\\\\\hline\n".replace('.',',') for r in st)
 (out/'bang_tn23.tex').write_text('\\begin{table}[!htbp]\\centering\\small\\renewcommand{\\arraystretch}{0.9}\n\\begin{tabular}{|l|r|r|r|r|}\\hline\n\\textbf{Chỉ tiêu} & \\textbf{MAE (X/Y)} & \\textbf{RMSE (X/Y)} & \\textbf{$R^2$ (X/Y)} & \\textbf{$R^2$ (V4)}\\\\\\hline\n'+rows+'\\end{tabular}\n\\caption{Kết quả TN3 và $R^2$ của TN2 theo chỉ tiêu}\\label{tab:tn23}\n\\end{table}\n',encoding='utf8')
 s=['\\documentclass[../DoAn.tex]{subfiles}\n\\begin{document}\nPhụ lục này liệt kê đầy đủ 84 kết quả của TN1 (bốn mô hình, 21 chỉ tiêu). MAE và RMSE theo đơn vị gốc của từng chỉ tiêu; dấu -- nghĩa là không xác định.\n']

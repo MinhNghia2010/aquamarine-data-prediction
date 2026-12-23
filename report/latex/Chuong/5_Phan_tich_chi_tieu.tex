@@ -106,7 +106,7 @@ Rừng ngẫu nhiên & 11,774 & 30,016 & $-$19219,231\\\hline
 KNN & 5,277 & 21,090 & $-$9487,401\\\hline
 \end{tabular}\captionof{table}{Kết quả của chỉ tiêu Coliform}\end{center}
 \begin{center}\includegraphics[width=0.72\textwidth]{figures/ct08.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Coliform}\end{center}
-$R^2$ âm hàng nghìn đến hàng chục nghìn ở cả ba mô hình học. Nguyên nhân là tập kiểm tra gần như không biến thiên nên mẫu số của $R^2$ rất nhỏ. Với chỉ tiêu dạng này nên chuyển sang bài toán phân loại vượt ngưỡng, hoặc ít nhất biến đổi logarit và đánh giá bằng MAE.
+$R^2$ âm hàng nghìn đến hàng chục nghìn ở cả ba mô hình học. Tới 94\% ô ghi dưới ngưỡng và cả năm 2024 đều là \texttt{<2}, nên tập kiểm tra gần như không biến thiên và mẫu số của $R^2$ rất nhỏ. Với chỉ tiêu dạng này nên chuyển sang bài toán phân loại vượt ngưỡng, hoặc ít nhất biến đổi logarit và đánh giá bằng MAE.
 
 \section{Nhóm độc chất hữu cơ và xianua}
 \subsection{Tổng xianua}
@@ -119,7 +119,7 @@ Rừng ngẫu nhiên & 0,000161 & 0,000237 & 0,701\\\hline
 KNN & 0,0000200 & 0,0000963 & 0,951\\\hline
 \end{tabular}\captionof{table}{Kết quả của chỉ tiêu Tổng xianua}\end{center}
 \begin{center}\includegraphics[width=0.72\textwidth]{figures/ct09.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Tổng xianua}\end{center}
-$R^2$ lần lượt 0,60, 0,70 và 0,95. Kết quả cao bất thường đối với một độc chất nồng độ vết. Như phân tích ở chương sau, dữ liệu kiểm tra khớp với trường hợp chỉ có hai giá trị, gắn với một năm. Không dùng con số này làm bằng chứng cho khả năng ước tính xianua.
+$R^2$ lần lượt 0,60, 0,70 và 0,95. Kết quả này là giả: 100\% ô (làm tròn) ghi dưới ngưỡng, và ngưỡng đổi từ 0,001 thành 0,003 năm 2024, nên mô hình chỉ đoán năm lấy mẫu. Không dùng con số này làm bằng chứng cho khả năng ước tính xianua.
 
 \subsection{Tổng phenol}
 Nhóm hợp chất hữu cơ có vòng thơm gắn nhóm hydroxyl, có nguồn gốc từ công nghiệp và phân hủy hữu cơ.
@@ -131,7 +131,7 @@ Rừng ngẫu nhiên & 0,000311 & 0,000440 & 0,682\\\hline
 KNN & 0,0000420 & 0,000182 & 0,945\\\hline
 \end{tabular}\captionof{table}{Kết quả của chỉ tiêu Tổng phenol}\end{center}
 \begin{center}\includegraphics[width=0.72\textwidth]{figures/ct10.png}\captionof{figure}{RMSE tương đối của chỉ tiêu Tổng phenol}\end{center}
-Hành vi giống xianua: ngay cả hồi quy tuyến tính cũng đạt 0,54, KNN đạt 0,95. Sự tương đồng này củng cố giả thuyết về một thay đổi trong cách ghi số liệu theo năm. Cần kiểm tra tỷ lệ ô dưới ngưỡng trước khi kết luận.
+Hành vi giống xianua: ngay cả hồi quy tuyến tính cũng đạt 0,54, KNN đạt 0,95. Nguyên nhân là ngưỡng phát hiện đổi từ 0,004 thành 0,0004 năm 2024, trong khi gần như mọi ô đều dưới ngưỡng. Đây cũng là kết quả giả.
 
 \subsection{Tổng dầu, mỡ khoáng}
 Đại diện cho ô nhiễm dầu từ tàu thuyền, cảng và kho xăng dầu.
@@ -267,5 +267,5 @@ KNN đạt 0,67, rừng ngẫu nhiên 0,46, tuyến tính 0,31. Sắt liên quan
 
 \section{Khuyến nghị sử dụng}
 Tổng hợp các phân tích trên, nhóm đề xuất chia đầu ra thành ba mức như Bảng \ref{tab:muc}. Phân mức này dựa trên một lần chia của TN1 và cần được xác nhận lại bằng GroupKFold.
-\begin{table}[!htbp]\centering\begin{tabular}{|p{3cm}|p{5.5cm}|p{5cm}|}\hline\textbf{Mức} & \textbf{Chỉ tiêu} & \textbf{Cách dùng}\\\hline Tham khảo được & DO, độ mặn, độ trong, độ đục, Fe & Hiển thị kèm cảnh báo là giá trị ước tính\\\hline Cần xác minh & Xianua, Cr(VI), phenol, As, florua, Zn & Chỉ dùng nội bộ để phân tích thêm\\\hline Không sử dụng & Các chỉ tiêu còn lại & Không trả về giá trị ước tính\\\hline\end{tabular}\caption{Ba mức sử dụng đề xuất}\label{tab:muc}\end{table}
+\begin{table}[!htbp]\centering\begin{tabular}{|p{3cm}|p{5.5cm}|p{5cm}|}\hline\textbf{Mức} & \textbf{Chỉ tiêu} & \textbf{Cách dùng}\\\hline Tham khảo được & DO, độ mặn, độ trong, độ đục, Fe & Hiển thị kèm cảnh báo là giá trị ước tính\\\hline Cần xác minh & As, florua, Zn & Chỉ dùng nội bộ để phân tích thêm\\\hline Không sử dụng & Các chỉ tiêu còn lại & Không trả về giá trị ước tính\\\hline\end{tabular}\caption{Ba mức sử dụng đề xuất}\label{tab:muc}\end{table}
 \end{document}

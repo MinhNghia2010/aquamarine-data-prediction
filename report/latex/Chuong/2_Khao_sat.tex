@@ -24,7 +24,7 @@ Ngoại suy & Không & Có điều kiện & Kém\\\hline
 
 \section{Nguồn dữ liệu}
 \label{section:2.2}
-Đồ án dùng ba tệp dữ liệu riêng, không công khai trong kho mã nguồn. Tệp thứ nhất là bảng tổng hợp quan trắc Quảng Ninh 2021--2025, mỗi năm một trang tính, mỗi dòng ứng với một trạm trong một quý. Tệp thứ hai là bảng tọa độ năm 2021, cho mã trạm cùng tọa độ phẳng X, Y. Tệp thứ ba là bản xuất của mô hình AquaMerge V4 ở định dạng JSON, chứa ma trận huấn luyện đã chuẩn hóa, tham số chuẩn hóa và miền giá trị của từng chỉ tiêu.
+Đồ án dùng ba tệp dữ liệu. Hai tệp Excel nằm trong thư mục \texttt{data/} của kho mã nguồn, bản xuất mô hình là tệp riêng không công bố. Tệp thứ nhất là bảng tổng hợp quan trắc Quảng Ninh 2021--2025, mỗi năm một trang tính, mỗi dòng ứng với một trạm trong một quý. Tệp thứ hai là bảng tọa độ năm 2021, cho mã trạm cùng tọa độ phẳng X, Y. Tệp thứ ba là bản xuất của mô hình AquaMerge V4 ở định dạng JSON, chứa ma trận huấn luyện đã chuẩn hóa, tham số chuẩn hóa và miền giá trị của từng chỉ tiêu.
 
 \chohinh{excel_mau}{Cấu trúc bảng tính quan trắc gốc}
 
@@ -71,6 +71,6 @@ Bốn bảng dưới đây đặc tả các use case, gồm điều kiện trư�
 \uc{Ước tính hàng loạt}{Có bản xuất mô hình và tệp CSV đầu vào đủ 10 cột.}{Tạo 8 đặc trưng; chuẩn hóa; tìm ba láng giềng; lấy trung bình trọng số; chặn miền giá trị; ghi kết quả.}{Thời gian không kèm múi giờ hoặc mô hình sai định dạng thì báo lỗi; tệp đầu ra đã tồn tại thì không ghi đè.}{Tệp CSV 31 cột.}{UC4}
 
 \subsection{Yêu cầu phi chức năng}
-Về tính tái lập, mọi phép chia ngẫu nhiên phải có seed cố định. Về an toàn dữ liệu, tệp Excel, CSV và bản xuất mô hình bị loại khỏi hệ thống quản lý phiên bản bằng tệp \texttt{.gitignore}. Về khả năng chạy thử, người không có dữ liệu thật vẫn chạy được toàn bộ quy trình trên dữ liệu mô phỏng. Về phụ thuộc, phần suy luận chỉ dùng thư viện chuẩn của Python để dễ tích hợp. Về tính trung thực của kết quả, chương trình không được dùng giá trị ước tính từ hệ thống cũ làm nhãn huấn luyện.
+Về tính tái lập, mọi phép chia ngẫu nhiên phải có seed cố định. Về an toàn dữ liệu, bản xuất mô hình không đưa lên kho mã nguồn. Về khả năng chạy thử, người không có dữ liệu thật vẫn chạy được toàn bộ quy trình trên dữ liệu mô phỏng. Về phụ thuộc, phần suy luận chỉ dùng thư viện chuẩn của Python để dễ tích hợp. Về tính trung thực của kết quả, chương trình không được dùng giá trị ước tính từ hệ thống cũ làm nhãn huấn luyện.
 
 \end{document}

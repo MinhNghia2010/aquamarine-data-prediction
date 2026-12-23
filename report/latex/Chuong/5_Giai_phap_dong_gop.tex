@@ -7,9 +7,9 @@ Chương này trình bày bốn vấn đề khó mà nhóm gặp phải. Mỗi v
 \subsection{Vấn đề}
 Ba chỉ tiêu tổng xianua, Cr(VI) và tổng phenol đạt $R^2$ khoảng 0,95, cao hơn cả độ đục và độ mặn. Điều này trái với trực giác, vì đây là độc chất nồng độ vết, khó có quan hệ rõ với pH, nhiệt độ và \gls{tss}.
 \subsection{Cách giải quyết}
-Nhóm phân tích số liệu tổng hợp trong \texttt{benchmark.json} thay vì chấp nhận con số. Quan sát đầu tiên: tổng xianua và Cr(VI) có \gls{mae}, \gls{rmse}, $R^2$ giống hệt nhau ở cả bốn mô hình. Quan sát thứ hai: mô hình trung vị ở hai biến này có \gls{mae} $=0{,}00025$, \gls{rmse} $=0{,}0005$, $R^2=-1/3$. Giả sử nhãn kiểm tra chỉ nhận hai giá trị cách nhau $\delta$, tỷ lệ $f$ mẫu ở giá trị khác trung vị huấn luyện. Khi đó $\mathrm{MAE}=f\delta$, $\mathrm{RMSE}=\sqrt f\,\delta$, và $R^2=1-f/(f(1-f))=-f/(1-f)$. Từ $\mathrm{MAE}^2/\mathrm{RMSE}^2=f$ suy ra $f=0{,}25$ và $\delta=0{,}001$, khớp đúng $R^2=-1/3$. Với 320 mẫu kiểm tra, 25\% là 80 mẫu, bằng 20 trạm nhân 4 quý, tức một năm.
+Nhóm phân tích số liệu tổng hợp trong \texttt{results/benchmark.json} thay vì chấp nhận con số. Quan sát đầu tiên: tổng xianua và Cr(VI) có \gls{mae}, \gls{rmse}, $R^2$ giống hệt nhau ở cả bốn mô hình. Quan sát thứ hai: mô hình trung vị ở hai biến này có \gls{mae} $=0{,}00025$, \gls{rmse} $=0{,}0005$, $R^2=-1/3$. Giả sử nhãn kiểm tra chỉ nhận hai giá trị cách nhau $\delta$, tỷ lệ $f$ mẫu ở giá trị khác trung vị huấn luyện. Khi đó $\mathrm{MAE}=f\delta$, $\mathrm{RMSE}=\sqrt f\,\delta$, và $R^2=1-f/(f(1-f))=-f/(1-f)$. Từ $\mathrm{MAE}^2/\mathrm{RMSE}^2=f$ suy ra $f=0{,}25$ và $\delta=0{,}001$, khớp đúng $R^2=-1/3$. Với 320 mẫu kiểm tra, 25\% là 80 mẫu, bằng 20 trạm nhân 4 quý, tức một năm.
 \subsection{Kết quả}
-Giả thuyết hợp lý nhất là ngưỡng phát hiện hoặc cách ghi số liệu của một năm khác ba năm còn lại. Vì năm là đặc trưng, mô hình chỉ cần học ``năm nào'' là đoán đúng. Khi loại bốn chỉ tiêu có dấu hiệu này (gồm cả coliform), trung vị $R^2$ giảm như Bảng \ref{tab:bo}.
+Suy luận trên gợi ý ngưỡng phát hiện của một năm khác ba năm còn lại. Nhóm kiểm tra trên bảng gốc và xác nhận: cả ba chỉ tiêu gần như 100\% là giá trị dưới ngưỡng (Bảng \ref{tab:lod}), được thay bằng nửa ngưỡng, và ngưỡng đổi từ năm 2024 (Hình \ref{fig:eda_thoigian}). Coliform cũng vậy (\texttt{<3} thành \texttt{<2}). Mô hình chỉ cần học ``năm nào từ đặc trưng năm là đoán đúng, nên $R^2\approx0{,}95$ không phản ánh khả năng ước tính nồng độ. Khi loại bốn chỉ tiêu này, trung vị $R^2$ giảm như Bảng \ref{tab:bo}.
 \begin{table}[!htbp]\centering
 \begin{tabular}{|l|c|c|}\hline
 \textbf{Mô hình} & \textbf{20 chỉ tiêu} & \textbf{16 chỉ tiêu}\\\hline
@@ -17,7 +17,7 @@ Trung vị & $-0{,}070$ & $-0{,}057$\\\hline Tuyến tính & 0,134 & 0,102\\\hli
 \end{tabular}
 \caption{Trung vị $R^2$ trước và sau khi loại bốn chỉ tiêu}\label{tab:bo}
 \end{table}
-Thứ hạng giữ nguyên nhưng khoảng cách giữa các mô hình hẹp đi nhiều. Đây là suy luận từ số liệu tổng hợp; bước xác nhận là đếm số ô có dấu \texttt{<} theo năm trong bảng gốc, xem Hình \ref{fig:eda_lod}.
+Thứ hạng giữ nguyên nhưng khoảng cách giữa các mô hình hẹp đi nhiều. Con số 0,176 của \gls{knn} mới phản ánh đúng chất lượng trên các chỉ tiêu có thông tin.
 
 \section{Đối chiếu hai nguồn tọa độ}
 \label{section:5.2}
@@ -27,7 +27,7 @@ Bảng tọa độ năm 2021 dùng tọa độ phẳng X, Y, còn bản xuất V
 Trước hết nhóm tìm lại liên kết trạm trong V4 bằng khóa gồm ba thông số đo, năm, quý và 21 nhãn; 1.579 khóa duy nhất cho đủ 99 cặp tọa độ, bốn dòng trùng khóa phân biệt bằng tọa độ đã suy ra. Sau ghép, 1.583/1.583 mẫu khớp một đối một trên 8 đặc trưng và 21 nhãn ở độ chính xác 10 chữ số. Tiếp theo, hàm \texttt{review} khớp phép biến đổi affine từ $(X,Y)$ sang vĩ độ, kinh độ quy đổi gần đúng ra mét, lặp bốn lần với ngưỡng 20\,000, 3\,000, 300 và 500 mét, mỗi lần chỉ giữ điểm có phần dư nhỏ để điểm sai không kéo lệch phép khớp.
 \subsection{Kết quả}
 Các trạm NB01--NB69 có phần dư dưới 42 m, còn NB70--NB99 đều trên 1,2 km. Vị trí trong Excel của NB72--NB99 gần nhất với NB70--NB97 trong V4, còn NB70 và NB71 gần NB98 và NB99. Quy luật dịch hai vị trí này gợi ý một nguồn bị ghép lệch thứ tự. Ngoài ra hai giá trị X ở NB74 và NB78 thấp bất thường. Nhóm giữ nguyên cả hai nguồn và không tự hoán đổi mã, vì chưa có căn cứ xác định nguồn đúng.
-\chohinh{lech_toado}{So sánh vị trí trạm giữa hai nguồn tọa độ}
+\chohinh{lech_toado}{Vị trí X, Y của hai nhóm trạm; nhóm NB70--NB99 (đỏ) lệch so với bản V4}
 
 \section{Tránh rò rỉ dữ liệu khi đánh giá}
 \subsection{Vấn đề}
