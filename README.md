@@ -2,7 +2,9 @@
 
 Đồ án khoa học dữ liệu về ước tính 21 chỉ tiêu môi trường nước tại thời điểm quan trắc bằng KNN đa đầu ra. Bản Python này triển khai bước suy luận dựa trên cấu trúc xuất của AquaMerge V4.
 
-[Xem bảng sai số và biểu đồ thực nghiệm](notebooks/results.ipynb) · [Notebook khám phá dữ liệu](notebooks/analysis.ipynb)
+**[Ước tính chất lượng nước biển Quảng Ninh bằng KNN](notebooks/water_quality_knn.ipynb)** — Chọn **Run All** để đọc hai tệp Excel, khảo sát dữ liệu, so sánh bốn mô hình và kiểm định chéo theo trạm. Mục 4.4 dùng thêm bảng điểm V4 nếu có.
+
+[Bảng điểm TN1 đã lưu](notebooks/results.ipynb) · [Ví dụ mô phỏng mặc định](notebooks/analysis.ipynb) · [Ghi chú đối chiếu bản PDF](docs/DOAN_CHECK.md)
 
 [Slide thuyết trình](docs/Ghep_data.pptx) · [Dữ liệu Excel](data/) · [Mã nguồn](src/) · [Kiểm thử](tests/)
 
